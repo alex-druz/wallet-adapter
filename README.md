@@ -6,7 +6,7 @@ dialect: different amount formats, error codes and request signing.
 
 🚧 Work in progress.
 
-## How money works
+## Handling money
 
 Operators send amounts as decimals, like `19.99`. A computer can't store most decimals exactly:
 `19.99 * 100` gives `1998.9999999999998`, and `0.1 + 0.2` gives `0.30000000000000004`.
