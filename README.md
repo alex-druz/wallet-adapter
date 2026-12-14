@@ -23,6 +23,28 @@ So inside the adapter, **money is always an integer number of cents**, which is 
 - Both reject bad input with a `RangeError`. Each function validates its own input and doesn't trust the
   caller. The cases are in [`test/money.test.ts`](test/money.test.ts).
 
+## Error codes
+
+Every operator has its own error codes. The game never sees them: it gets one set of codes, the contract in
+[`src/contract.ts`](src/contract.ts), and each operator's connector translates into it.
+
+| Our code | Meaning | Operator A (`error` field) |
+|---|---|---|
+| `INSUFFICIENT_FUNDS` | the player can't afford the bet | `1` |
+| `PLAYER_NOT_FOUND` | the operator doesn't know this player | `2` |
+| `INVALID_SESSION` | the player's token or session is not valid | `3` |
+| `BAD_REQUEST` | the request itself is wrong | `4` |
+| `TRANSACTION_NOT_FOUND` | e.g. a win or refund for a bet the operator never saw | `5` |
+| `TRANSACTION_CANCELLED` | the transaction was already refunded | `6` |
+| `UNKNOWN_ERROR` | a code the operator never documented | anything else |
+
+- `0` is not in the table: for operator A it means success, so it never reaches the translation.
+- `UNKNOWN_ERROR` is there on purpose. Operators do send codes that aren't in their docs, and the adapter
+  should neither crash nor guess: it says plainly that it doesn't know.
+- The codes are a TypeScript type, so a typo like `'INVALID_TOKEN'` is caught by the type check before any
+  test runs. The mapping is in [`src/connectors/operator-a.ts`](src/connectors/operator-a.ts), the cases in
+  [`test/operator-a.test.ts`](test/operator-a.test.ts).
+
 ## Run
 
 Needs Node.js 24 or newer (it runs TypeScript directly, no build step).
