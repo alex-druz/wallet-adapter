@@ -3,7 +3,8 @@
 //   0 OK · 1 Insufficient funds · 2 Player not found · 3 Invalid token
 //   4 Bad request parameters · 5 Transaction not found · 6 Transaction already cancelled
 
-import type { ErrorCode } from '../contract.ts';
+import type { ErrorCode, WalletResult } from '../contract.ts';
+import { toMinor } from '../money.ts';
 export function mapOperatorAError(code: number): ErrorCode {
   if (code === 1) {
     return 'INSUFFICIENT_FUNDS';
@@ -24,4 +25,20 @@ export function mapOperatorAError(code: number): ErrorCode {
     return 'TRANSACTION_CANCELLED';
   }
   return 'UNKNOWN_ERROR';
+}
+
+export type OperatorAResponse = {
+  error: number;
+  balance?: number; // decimal, e.g. 98.5
+};
+
+export function readOperatorAResponse(response: OperatorAResponse): WalletResult {
+  if (response.error !== 0) {
+    return { ok: false, error: mapOperatorAError(response.error) };
+  }
+  // Success without a balance is a broken answer: never invent one.
+  if (response.balance === undefined) {
+    return { ok: false, error: 'UNKNOWN_ERROR' };
+  }
+  return { ok: true, balance: toMinor(response.balance) };
 }
