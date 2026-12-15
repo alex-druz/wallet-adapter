@@ -1,10 +1,12 @@
 # wallet-adapter
 
+[![tests](https://github.com/alex-druz/wallet-adapter/actions/workflows/tests.yml/badge.svg)](https://github.com/alex-druz/wallet-adapter/actions/workflows/tests.yml)
+
 An integration adapter in TypeScript. A game provider talks to **one** wallet API, and the adapter
 translates each call to the wallet of the operator the player belongs to. Each operator speaks its own
 dialect: different amount formats, error codes and request signing.
 
-🚧 Work in progress.
+🚧 Work in progress: see the [roadmap](#roadmap) for what is done.
 
 ## Handling money
 
@@ -36,7 +38,7 @@ Every operator has its own error codes. The game never sees them: it gets one se
 | `BAD_REQUEST` | the request itself is wrong | `4` |
 | `TRANSACTION_NOT_FOUND` | e.g. a win or refund for a bet the operator never saw | `5` |
 | `TRANSACTION_CANCELLED` | the transaction was already refunded | `6` |
-| `UNKNOWN_ERROR` | a code the operator never documented | anything else |
+| `UNKNOWN_ERROR` | an answer we don't understand | anything else |
 
 - `0` is not in the table: for operator A it means success, so it never reaches the translation.
 - `UNKNOWN_ERROR` is there on purpose. Operators do send codes that aren't in their docs, and the adapter
@@ -44,6 +46,25 @@ Every operator has its own error codes. The game never sees them: it gets one se
 - The codes are a TypeScript type, so a typo like `'INVALID_TOKEN'` is caught by the type check before any
   test runs. The mapping is in [`src/connectors/operator-a.ts`](src/connectors/operator-a.ts), the cases in
   [`test/operator-a.test.ts`](test/operator-a.test.ts).
+
+## One answer for every call
+
+Every connector does the same four things: `balance`, `bet`, `win` and `refund` (the `Connector` interface in
+[`src/contract.ts`](src/contract.ts)). Whatever the operator sends back, the game gets one of two answers:
+
+```ts
+{ ok: true, balance: 1999 }                  // success, balance in cents
+{ ok: false, error: 'INSUFFICIENT_FUNDS' }   // failure, our error code
+```
+
+How operator A's answers are read:
+
+| Operator A sends | The game gets | Why |
+|---|---|---|
+| `error: 0, balance: 19.99` | success, `1999` | |
+| `error: 2` | `PLAYER_NOT_FOUND` | |
+| `error: 1, balance: 3` | `INSUFFICIENT_FUNDS` | a balance in the answer doesn't mean success, only `error: 0` does |
+| `error: 0`, no balance | `UNKNOWN_ERROR` | a broken answer: the adapter never invents a balance |
 
 ## Run
 
@@ -55,3 +76,19 @@ npm test          # unit tests (node:test)
 npm run typecheck # TypeScript type check
 npm start         # http://127.0.0.1:3000/health
 ```
+
+## Roadmap
+
+- [x] Money in integer cents
+- [x] Error code contract, operator A's codes mapped to it
+- [x] Connector interface, reading operator A's answers
+- [x] Type check and tests in GitHub Actions on every pull request
+- [ ] Operator A over HTTP: signed requests to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
+- [ ] A second operator with another dialect: amounts in cents, its own error codes and signing
+- [ ] Reliability: safe retries, refunds after a timeout, reconciliation
+- [ ] Docs: OpenAPI spec, sequence diagrams, operator onboarding checklist, incident runbook
+
+## Note
+
+All operators, players and data here are made up. This is a learning project and is not based on any
+company's real API.
