@@ -27,22 +27,18 @@ export function mapOperatorAError(code: number): ErrorCode {
   return 'UNKNOWN_ERROR';
 }
 
-// The part of operator A's answer we need. The "?" means the field can be missing.
 export type OperatorAResponse = {
   error: number;
   balance?: number; // decimal, e.g. 98.5
 };
 
-// Turns operator A's answer into our WalletResult.
 export function readOperatorAResponse(response: OperatorAResponse): WalletResult {
-  // Not 0: the operator refused. Translate its number into our error code.
   if (response.error !== 0) {
     return { ok: false, error: mapOperatorAError(response.error) };
   }
-  // 0 but no balance: a broken answer. Never invent a balance.
+  // Success without a balance is a broken answer: never invent one.
   if (response.balance === undefined) {
     return { ok: false, error: 'UNKNOWN_ERROR' };
   }
-  // 0 and a balance: success, with the money in cents.
   return { ok: true, balance: toMinor(response.balance) };
 }
