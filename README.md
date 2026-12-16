@@ -84,8 +84,11 @@ npm start         # http://127.0.0.1:3000/health
 - [x] Connector interface, reading operator A's answers
 - [x] Type check and tests in GitHub Actions on every pull request
 - [ ] Operator A over HTTP: signed requests to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
-- [ ] A second operator with another dialect: amounts in cents, its own error codes and signing
+- [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
+      instead of signed requests
+- [ ] API key check on the game's side: the adapter only answers callers it knows
 - [ ] Reliability: safe retries, refunds after a timeout, reconciliation
+- [ ] Webhook from operator B that confirms a refund: check the signature, ignore duplicates, survive redelivery
 - [ ] Docs: OpenAPI spec, sequence diagrams, operator onboarding checklist, incident runbook
 
 ## Note
