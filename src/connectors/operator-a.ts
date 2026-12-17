@@ -5,6 +5,7 @@
 
 import type { ErrorCode, WalletResult } from '../contract.ts';
 import { toMinor } from '../money.ts';
+import { sign } from '../signing.ts';
 export function mapOperatorAError(code: number): ErrorCode {
   if (code === 1) {
     return 'INSUFFICIENT_FUNDS';
@@ -41,4 +42,13 @@ export function readOperatorAResponse(response: OperatorAResponse): WalletResult
     return { ok: false, error: 'UNKNOWN_ERROR' };
   }
   return { ok: true, balance: toMinor(response.balance) };
+}
+
+// Operator A checks every request: X-Signature = HMAC-SHA256 of "<timestamp>.<body>".
+// timestamp = Unix time in seconds. Header values are always text.
+export function signOperatorARequest(body: string, secret: string, timestamp: number): Record<string, string> {
+  return {
+    'X-Timestamp': String(timestamp),
+    'X-Signature': sign(`${timestamp}.${body}`, secret),
+  };
 }
