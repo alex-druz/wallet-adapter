@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mapOperatorAError, readOperatorAResponse } from '../src/connectors/operator-a.ts';
+import { mapOperatorAError, readOperatorAResponse, signOperatorARequest } from '../src/connectors/operator-a.ts';
 
 describe('mapOperatorAError', () => {
   test('maps each documented code to our error code', () => {
@@ -38,5 +38,23 @@ describe('readOperatorAResponse', () => {
 
   test('a success without a balance becomes UNKNOWN_ERROR: we never invent a balance', () => {
     assert.deepEqual(readOperatorAResponse({ error: 0 }), { ok: false, error: 'UNKNOWN_ERROR' });
+  });
+});
+
+describe('signOperatorARequest', () => {
+  const body = '{"token": "token-1001"}';
+
+  // The same example as in igaming-wallet-mock/docs/api.md; the wallet computes the same signature.
+  test('signs "<timestamp>.<body>" like operator A expects', () => {
+    assert.deepEqual(signOperatorARequest(body, 'test-secret', 1764064800), {
+      'X-Timestamp': '1764064800',
+      'X-Signature': '62a520ba2ddd6c02bf1aeba05ed58e54a545270b198d4f2b7f847be63513cade',
+    });
+  });
+
+  test('another time gives another signature, so an old request cannot be sent again', () => {
+    const now = signOperatorARequest(body, 'test-secret', 1764064800);
+    const later = signOperatorARequest(body, 'test-secret', 1764068400);
+    assert.notEqual(now['X-Signature'], later['X-Signature']);
   });
 });
