@@ -66,6 +66,20 @@ How operator A's answers are read:
 | `error: 1, balance: 3` | `INSUFFICIENT_FUNDS` | a balance in the answer doesn't mean success, only `error: 0` does |
 | `error: 0`, no balance | `UNKNOWN_ERROR` | a broken answer: the adapter never invents a balance |
 
+## Signing requests
+
+Operator A accepts a request only if it is signed. The adapter takes the text `<timestamp>.<body>`, computes
+its HMAC-SHA256 with a secret that only the two sides know, and sends two headers: `X-Timestamp` and
+`X-Signature`.
+
+- **The signature covers the exact text that is sent.** One extra space gives another signature, so the body
+  is turned into text once, and that same text is both signed and sent.
+- **The timestamp is signed too.** The operator rejects requests that are too old (more than 5 minutes in
+  igaming-wallet-mock), and nobody can put a fresh time on an old request without the secret.
+
+The code is in [`src/signing.ts`](src/signing.ts) and
+[`src/connectors/operator-a.ts`](src/connectors/operator-a.ts).
+
 ## Run
 
 Needs Node.js 24 or newer (it runs TypeScript directly, no build step).
@@ -77,13 +91,23 @@ npm run typecheck # TypeScript type check
 npm start         # http://127.0.0.1:3000/health
 ```
 
+To see a real call, start [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock) (it plays
+operator A) with `python3 wallet_mock.py`, then ask it for a balance from this folder:
+
+```bash
+node examples/balance.ts player-1001   # player-1001 { ok: true, balance: 10000 }
+node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_FOUND' }
+```
+
 ## Roadmap
 
 - [x] Money in integer cents
 - [x] Error code contract, operator A's codes mapped to it
 - [x] Connector interface, reading operator A's answers
 - [x] Type check and tests in GitHub Actions on every pull request
-- [ ] Operator A over HTTP: signed requests to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
+- [x] Operator A over HTTP: a signed balance request to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
+- [ ] Operator A over HTTP: bet, win and refund
+- [ ] When operator A doesn't answer: timeout, lost connection, broken response
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
 - [ ] API key check on the game's side: the adapter only answers callers it knows
@@ -93,5 +117,6 @@ npm start         # http://127.0.0.1:3000/health
 
 ## Note
 
-All operators, players and data here are made up. This is a learning project and is not based on any
-company's real API.
+All operators, players and data here are made up. This is a personal learning project. The design is
+my own, built on widely known patterns (signed requests, idempotency, retries). It does not show how any employer's
+or operator's system works, and contains no code, documentation or data from one.
