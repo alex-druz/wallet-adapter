@@ -52,3 +52,25 @@ export function signOperatorARequest(body: string, secret: string, timestamp: nu
     'X-Signature': sign(`${timestamp}.${body}`, secret),
   };
 }
+
+export type OperatorAConfig = {
+  baseUrl: string; // e.g. http://localhost:8080
+  secret: string;
+};
+
+// Sends one signed request to operator A and turns the answer into our WalletResult.
+export async function callOperatorA(config: OperatorAConfig, path: string, payload: object): Promise<WalletResult> {
+  const body = JSON.stringify(payload);
+  const timestamp = Math.floor(Date.now() / 1000);
+  const response = await fetch(config.baseUrl + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...signOperatorARequest(body, config.secret, timestamp) },
+    body: body,
+  });
+  const answer = await response.json();
+  return readOperatorAResponse(answer);
+}
+
+export async function getOperatorABalance(config: OperatorAConfig, playerId: string): Promise<WalletResult> {
+  return callOperatorA(config, '/wallet/balance', { playerId });
+}
