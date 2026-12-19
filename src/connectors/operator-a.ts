@@ -3,7 +3,7 @@
 //   0 OK · 1 Insufficient funds · 2 Player not found · 3 Invalid token
 //   4 Bad request parameters · 5 Transaction not found · 6 Transaction already cancelled
 
-import type { BetRequest, ErrorCode, WalletResult } from '../contract.ts';
+import type { BetRequest, ErrorCode, RefundRequest, WalletResult, WinRequest } from '../contract.ts';
 import { fromMinor, toMinor } from '../money.ts';
 import { sign } from '../signing.ts';
 
@@ -89,5 +89,23 @@ export async function placeOperatorABet(config: OperatorAConfig, request: BetReq
     roundId: request.roundId,
     transactionId: request.transactionId,
     amount: fromMinor(request.amount),
+  });
+}
+
+// Adds the win to the player's balance. The amount can be 0: a losing round.
+export async function payOperatorAWin(config: OperatorAConfig, request: WinRequest): Promise<WalletResult> {
+  return callOperatorA(config, '/wallet/win', {
+    playerId: request.playerId,
+    roundId: request.roundId,
+    transactionId: request.transactionId,
+    amount: fromMinor(request.amount),
+  });
+}
+
+// Cancels a bet. No amount: operator A remembers how much the bet was.
+export async function refundOperatorABet(config: OperatorAConfig, request: RefundRequest): Promise<WalletResult> {
+  return callOperatorA(config, '/wallet/refund', {
+    playerId: request.playerId,
+    transactionId: request.transactionId,
   });
 }

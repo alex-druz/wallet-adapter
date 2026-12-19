@@ -99,6 +99,7 @@ operator A) with `python3 wallet_mock.py`, then ask it for a balance from this f
 node examples/balance.ts player-1001   # player-1001 { ok: true, balance: 10000 }
 node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_FOUND' }
 node examples/bet.ts player-1001 500   # bets 5.00, then retries the same bet: it is charged only once
+node examples/round.ts player-1001     # a bet, a win, then a bet that is refunded
 ```
 
 ## Roadmap
@@ -108,8 +109,7 @@ node examples/bet.ts player-1001 500   # bets 5.00, then retries the same bet: i
 - [x] Connector interface, reading operator A's answers
 - [x] Type check and tests in GitHub Actions on every pull request
 - [x] Operator A over HTTP: a signed balance request to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
-- [x] Operator A over HTTP: bet
-- [ ] Operator A over HTTP: win and refund
+- [x] Operator A over HTTP: bet, win and refund
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
