@@ -56,6 +56,7 @@ export function signOperatorARequest(body: string, secret: string, timestamp: nu
 export type OperatorAConfig = {
   baseUrl: string; // e.g. http://localhost:8080
   secret: string;
+  timeoutMs: number;
 };
 
 // Sends one signed request to operator A and turns the answer into our WalletResult.
@@ -67,6 +68,7 @@ export async function callOperatorA(config: OperatorAConfig, path: string, paylo
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...signOperatorARequest(body, config.secret, timestamp) },
       body: body,
+      signal: AbortSignal.timeout(config.timeoutMs),
     });
     const answer = await response.json();
     return readOperatorAResponse(answer);
