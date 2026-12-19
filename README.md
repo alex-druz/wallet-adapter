@@ -108,7 +108,7 @@ node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_
 - [x] Type check and tests in GitHub Actions on every pull request
 - [x] Operator A over HTTP: a signed balance request to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
 - [ ] Operator A over HTTP: bet, win and refund
-- [ ] When operator A doesn't answer: timeout, lost connection, broken response
+- [x] When operator A doesn't answer: timeout, lost connection, broken response
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
 - [ ] API key check on the game's side: the adapter only answers callers it knows
