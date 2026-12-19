@@ -36,7 +36,7 @@ Every operator has its own error codes. The game never sees them: it gets one se
 | `PLAYER_NOT_FOUND` | the operator doesn't know this player | `2` |
 | `INVALID_SESSION` | the player's token or session is not valid | `3` |
 | `BAD_REQUEST` | the request itself is wrong | `4` |
-| `TRANSACTION_NOT_FOUND` | e.g. a win or refund for a bet the operator never saw | `5` |
+| `TRANSACTION_NOT_FOUND` | e.g. a win for a round the operator never saw | `5` |
 | `TRANSACTION_CANCELLED` | the transaction was already refunded | `6` |
 | `NO_ANSWER` | the operator can't be reached or sent no JSON: we don't know if the money moved | no code |
 | `UNKNOWN_ERROR` | an answer we don't understand | anything else |
@@ -66,6 +66,7 @@ How operator A's answers are read:
 | `error: 2` | `PLAYER_NOT_FOUND` | |
 | `error: 1, balance: 3` | `INSUFFICIENT_FUNDS` | a balance in the answer doesn't mean success, only `error: 0` does |
 | `error: 0`, no balance | `UNKNOWN_ERROR` | a broken answer: the adapter never invents a balance |
+| nothing, or not JSON | `NO_ANSWER` | see [below](#when-the-operator-doesnt-answer) |
 
 ## Signing requests
 
@@ -81,6 +82,22 @@ its HMAC-SHA256 with a secret that only the two sides know, and sends two header
 The code is in [`src/signing.ts`](src/signing.ts) and
 [`src/connectors/operator-a.ts`](src/connectors/operator-a.ts).
 
+## When the operator doesn't answer
+
+The operator can be down, the connection can break, or the answer can take too long. The adapter stops waiting
+after a limit set for each operator (`timeoutMs`, 5 seconds in the examples), and the game gets `NO_ANSWER`
+instead of a crash or a frozen screen.
+
+**`NO_ANSWER` doesn't mean the bet failed.** The operator may have taken the money, and only the answer was lost.
+A timeout doesn't cancel anything, it only means that we stopped waiting. So there are two safe ways out:
+
+- **Send the same bet again with the same `transactionId`.** An operator that already processed it returns the
+  same answer and doesn't charge twice. A new id would be a new bet, and the player would pay twice.
+- **Refund the bet.** A refund can be repeated too: the money comes back once.
+
+For now the game has to do this itself; the adapter will do it on its own in the next steps of the
+[roadmap](#roadmap).
+
 ## Run
 
 Needs Node.js 24 or newer (it runs TypeScript directly, no build step).
@@ -93,13 +110,23 @@ npm start         # http://127.0.0.1:3000/health
 ```
 
 To see a real call, start [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock) (it plays
-operator A) with `python3 wallet_mock.py`, then ask it for a balance from this folder:
+operator A) with `python3 wallet_mock.py`, then run these from this folder:
 
 ```bash
 node examples/balance.ts player-1001   # player-1001 { ok: true, balance: 10000 }
 node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_FOUND' }
 node examples/bet.ts player-1001 500   # bets 5.00, then retries the same bet: it is charged only once
-node examples/round.ts player-1001     # a bet, a win, then a bet that is refunded
+node examples/round.ts player-1001     # a full round, then a bet that is refunded
+```
+
+`round.ts` on a freshly started wallet, where the player has 100.00:
+
+```
+bet 5.00     { ok: true, balance: 9500 }
+win 12.50    { ok: true, balance: 10750 }
+bet 20.00    { ok: true, balance: 8750 }
+refund       { ok: true, balance: 10750 }
+refund again { ok: true, balance: 10750 }
 ```
 
 ## Roadmap
@@ -111,10 +138,12 @@ node examples/round.ts player-1001     # a bet, a win, then a bet that is refund
 - [x] Operator A over HTTP: a signed balance request to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
 - [x] Operator A over HTTP: bet, win and refund
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
+- [ ] Safe retries: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
+- [ ] A bet that still has no answer is refunded; refunds wait in a queue until they are delivered
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
-- [ ] API key check on the game's side: the adapter only answers callers it knows
-- [ ] Reliability: safe retries, refunds after a timeout, reconciliation
+- [ ] HTTP API for the game, with an API key check: the adapter only answers callers it knows
+- [ ] Reconciliation: compare our transactions with the operator's
 - [ ] Webhook from operator B that confirms a refund: check the signature, ignore duplicates, survive redelivery
 - [ ] Docs: OpenAPI spec, sequence diagrams, operator onboarding checklist, incident runbook
 
