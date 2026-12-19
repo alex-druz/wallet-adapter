@@ -38,6 +38,7 @@ Every operator has its own error codes. The game never sees them: it gets one se
 | `BAD_REQUEST` | the request itself is wrong | `4` |
 | `TRANSACTION_NOT_FOUND` | e.g. a win or refund for a bet the operator never saw | `5` |
 | `TRANSACTION_CANCELLED` | the transaction was already refunded | `6` |
+| `NO_ANSWER` | the operator can't be reached or sent no JSON: we don't know if the money moved | no code |
 | `UNKNOWN_ERROR` | an answer we don't understand | anything else |
 
 - `0` is not in the table: for operator A it means success, so it never reaches the translation.
