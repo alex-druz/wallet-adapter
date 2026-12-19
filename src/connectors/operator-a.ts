@@ -3,9 +3,10 @@
 //   0 OK · 1 Insufficient funds · 2 Player not found · 3 Invalid token
 //   4 Bad request parameters · 5 Transaction not found · 6 Transaction already cancelled
 
-import type { ErrorCode, WalletResult } from '../contract.ts';
-import { toMinor } from '../money.ts';
+import type { BetRequest, ErrorCode, WalletResult } from '../contract.ts';
+import { fromMinor, toMinor } from '../money.ts';
 import { sign } from '../signing.ts';
+
 export function mapOperatorAError(code: number): ErrorCode {
   if (code === 1) {
     return 'INSUFFICIENT_FUNDS';
@@ -79,4 +80,14 @@ export async function callOperatorA(config: OperatorAConfig, path: string, paylo
 
 export async function getOperatorABalance(config: OperatorAConfig, playerId: string): Promise<WalletResult> {
   return callOperatorA(config, '/wallet/balance', { playerId });
+}
+
+// Takes the bet from the player's balance. We count in cents, operator A wants a decimal: 500 -> 5.
+export async function placeOperatorABet(config: OperatorAConfig, request: BetRequest): Promise<WalletResult> {
+  return callOperatorA(config, '/wallet/bet', {
+    playerId: request.playerId,
+    roundId: request.roundId,
+    transactionId: request.transactionId,
+    amount: fromMinor(request.amount),
+  });
 }
