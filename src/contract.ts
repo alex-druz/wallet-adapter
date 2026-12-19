@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'BAD_REQUEST'
   | 'TRANSACTION_NOT_FOUND'
   | 'TRANSACTION_CANCELLED'
+  | 'NO_ANSWER'
   | 'UNKNOWN_ERROR'; // the operator sent something we don't understand
 
 // Money is in cents.

@@ -62,13 +62,17 @@ export type OperatorAConfig = {
 export async function callOperatorA(config: OperatorAConfig, path: string, payload: object): Promise<WalletResult> {
   const body = JSON.stringify(payload);
   const timestamp = Math.floor(Date.now() / 1000);
-  const response = await fetch(config.baseUrl + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...signOperatorARequest(body, config.secret, timestamp) },
-    body: body,
-  });
-  const answer = await response.json();
-  return readOperatorAResponse(answer);
+  try {
+    const response = await fetch(config.baseUrl + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...signOperatorARequest(body, config.secret, timestamp) },
+      body: body,
+    });
+    const answer = await response.json();
+    return readOperatorAResponse(answer);
+  } catch {
+    return { ok: false, error: 'NO_ANSWER' };
+  }
 }
 
 export async function getOperatorABalance(config: OperatorAConfig, playerId: string): Promise<WalletResult> {
