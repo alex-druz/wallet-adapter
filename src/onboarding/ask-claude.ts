@@ -6,10 +6,11 @@ export interface ClaudeAnswer {
   outputTokens: number;
 }
 
-export async function askClaude(client: Anthropic, question: string): Promise<ClaudeAnswer> {
+export async function askClaude(client: Anthropic, instructions: string, question: string): Promise<ClaudeAnswer> {
   const response = await client.messages.create({
     model: 'claude-opus-5-5',
     max_tokens: 16000,
+    system: instructions,
     messages: [{ role: 'user', content: question }],
   });
 
