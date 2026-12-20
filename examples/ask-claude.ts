@@ -3,8 +3,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { askClaude } from '../src/onboarding/ask-claude.ts';
 
-const question = process.argv[2] ?? 'What is a seamless wallet in iGaming? Answer in two sentences.';
-const answer = await askClaude(new Anthropic(), question);
+const question = process.argv[2] ?? 'What is a seamless wallet in iGaming?';
+const answer = await askClaude(new Anthropic(), 'Answer in two sentences.', question);
 
 // Claude Opus 5.5: $4 per million input tokens, $20 per million output tokens
 const dollars = (answer.inputTokens * 4 + answer.outputTokens * 20) / 1_000_000;

@@ -44,12 +44,17 @@ beforeEach(() => {
 });
 
 test('sends the question to Claude', async () => {
-  await askClaude(client, 'What is a wallet?');
+  await askClaude(client, 'Be brief','What is a wallet?');
   assert.deepEqual(received.messages, [{ role: 'user', content: 'What is a wallet?' }]);
 });
 
+test('sends the instructions separately from the question', async () => {
+  await askClaude(client, 'Be brief', 'What is a wallet?');
+  assert.equal(received.system, 'Be brief');
+});
+
 test('returns the text and the number of tokens', async () => {
-  const answer = await askClaude(client, 'Hi');
+  const answer = await askClaude(client, 'Be brief','Hi');
   assert.deepEqual(answer, { text: 'Hello', inputTokens: 12, outputTokens: 34 });
 });
 
@@ -59,6 +64,6 @@ test('joins the text blocks and skips the others', async () => {
     { type: 'text', text: 'One, ' },
     { type: 'text', text: 'two' },
   ];
-  const answer = await askClaude(client, 'Count');
+  const answer = await askClaude(client, 'Be brief','Count');
   assert.equal(answer.text, 'One, two');
 });
