@@ -98,6 +98,24 @@ A timeout doesn't cancel anything, it only means that we stopped waiting. So the
 For now the game has to do this itself; the adapter will do it on its own in the next steps of the
 [roadmap](#roadmap).
 
+## Reading an operator's docs with Claude
+
+Every new operator starts with its API docs, and the most expensive mistakes hide in what the docs don't say.
+[`examples/find-questions.ts`](examples/find-questions.ts) gives the docs to Claude and gets back a list of
+questions for the operator, each with the risk of not knowing the answer. For now it is one request to the
+Claude API, not an agent, and a person reviews the list before it goes to anyone.
+
+- **The docs are the only source.** Without them the model answers how wallets usually work, and an integration
+  needs to know how this one works. The rules are in
+  [`src/onboarding/instructions.ts`](src/onboarding/instructions.ts): don't guess, don't ask what the docs
+  already answer.
+- **The expected answers are written before the run**, including a question that must *not* be asked. Otherwise
+  a model that asks about everything would get a perfect score.
+- **First result** on the igaming-wallet-mock docs: of 3 expected questions it asked 2 and covered 1 partly, and
+  it didn't ask the one the docs answer. It also found a gap I had missed. It was one run, so it is a start, not a
+  proof: [`evals/api-questions.md`](evals/api-questions.md).
+- **The unit tests talk to a fake Claude on localhost**, so they are free and need no API key.
+
 ## Run
 
 Needs Node.js 24 or newer (it runs TypeScript directly, no build step).
@@ -129,6 +147,13 @@ refund       { ok: true, balance: 10750 }
 refund again { ok: true, balance: 10750 }
 ```
 
+To read the docs with Claude, keep an API key in a file outside the repo (`ANTHROPIC_API_KEY=...`). One run on the
+mock's docs costs about $0.06:
+
+```bash
+node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-wallet-mock/docs/api.md
+```
+
 ## Roadmap
 
 - [x] Money in integer cents
@@ -140,8 +165,10 @@ refund again { ok: true, balance: 10750 }
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
 - [ ] Safe retries: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
 - [ ] A bet that still has no answer is refunded; refunds wait in a queue until they are delivered
-- [ ] AI onboarding agent (Claude API): reads an operator's API docs and drafts a connector config, open questions
-      for the operator and test cases; a person reviews the result
+- [x] Claude reads an operator's API docs and lists the questions to ask the operator
+- [ ] The same list as JSON, checked automatically on docs with missing, extra and contradictory parts
+- [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
+      reviews the result
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
 - [ ] HTTP API for the game, with an API key check: the adapter only answers callers it knows
