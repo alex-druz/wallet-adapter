@@ -140,6 +140,8 @@ refund again { ok: true, balance: 10750 }
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
 - [ ] Safe retries: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
 - [ ] A bet that still has no answer is refunded; refunds wait in a queue until they are delivered
+- [ ] AI onboarding agent (Claude API): reads an operator's API docs and drafts a connector config, open questions
+      for the operator and test cases; a person reviews the result
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
 - [ ] HTTP API for the game, with an API key check: the adapter only answers callers it knows
