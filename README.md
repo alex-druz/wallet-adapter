@@ -102,19 +102,34 @@ For now the game has to do this itself; the adapter will do it on its own in the
 
 Every new operator starts with its API docs, and the most expensive mistakes hide in what the docs don't say.
 [`examples/find-questions.ts`](examples/find-questions.ts) gives the docs to Claude and gets back a list of
-questions for the operator, each with the risk of not knowing the answer. For now it is one request to the
-Claude API, not an agent, and a person reviews the list before it goes to anyone.
+questions for the operator as JSON, each with a topic and the risk of not knowing the answer. For now it is one
+request to the Claude API, not an agent, and a person reviews the list before it goes to anyone.
 
 - **The docs are the only source.** Without them the model answers how wallets usually work, and an integration
   needs to know how this one works. The rules are in
   [`src/onboarding/instructions.ts`](src/onboarding/instructions.ts): don't guess, don't ask what the docs
   already answer.
+- **What is always the same comes from code.** Things like the brand name, the jurisdiction or the maximum bet are
+  not in the wallet docs, so [`src/onboarding/checklist.ts`](src/onboarding/checklist.ts) adds them after Claude's
+  questions. Plain code is free and forgets nothing.
 - **The expected answers are written before the run**, including a question that must *not* be asked. Otherwise
   a model that asks about everything would get a perfect score.
-- **First result** on the igaming-wallet-mock docs: of 3 expected questions it asked 2 and covered 1 partly, and
-  it didn't ask the one the docs answer. It also found a gap I had missed. It was one run, so it is a start, not a
-  proof: [`evals/api-questions.md`](evals/api-questions.md).
-- **The unit tests talk to a fake Claude on localhost**, so they are free and need no API key.
+- **The unit tests talk to a fake Claude**, so they are free and need no API key.
+
+To see where the model can be trusted, it reads docs that are broken on purpose ([`evals/docs`](evals/docs)). Scored
+by hand, one run each, two for the first row:
+
+| Docs | Expected questions it asked | Asked something it should not |
+|---|---|---|
+| Unchanged wallet mock docs | 2 of 3 and 1 partly, then 1 of 3 | no |
+| Three facts removed | 3 of 3 | no |
+| Two facts that contradict each other | 2 of 2 | no |
+| Marketing and other noise added | 1 of 3 and 2 partly | no |
+
+So far it finds gaps that leave a trace in the text, like an unexplained error code or two different timeouts. It is
+weaker on topics the docs never mention, like the pause between retries. These are only a few runs, and the answers
+change from run to run, so this is a first impression, not a proof. Details:
+[`evals/results.md`](evals/results.md) and [`evals/api-questions.md`](evals/api-questions.md).
 
 ## Run
 
@@ -148,7 +163,7 @@ refund again { ok: true, balance: 10750 }
 ```
 
 To read the docs with Claude, keep an API key in a file outside the repo (`ANTHROPIC_API_KEY=...`). One run on the
-mock's docs costs about $0.06:
+mock's docs costs about $0.05:
 
 ```bash
 node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-wallet-mock/docs/api.md
@@ -166,7 +181,8 @@ node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-
 - [ ] Safe retries: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
 - [ ] A bet that still has no answer is refunded; refunds wait in a queue until they are delivered
 - [x] Claude reads an operator's API docs and lists the questions to ask the operator
-- [ ] The same list as JSON, checked automatically on docs with missing, extra and contradictory parts
+- [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
+- [ ] Automatic scoring of the list over several runs, compared with the scores given by hand
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
