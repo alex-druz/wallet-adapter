@@ -1,0 +1,50 @@
+[
+  {
+    "docs": "complete.md",
+    "about": "The control: a copy of the igaming-wallet-mock docs, nothing changed",
+    "mustAsk": [
+      "How many times may we retry a request?",
+      "How long should we wait between retries?",
+      "How do we get the real secret key?"
+    ],
+    "mustNotAsk": [
+      "Does a retry use the same transactionId?"
+    ]
+  },
+  {
+    "docs": "missing.md",
+    "about": "Three facts are removed",
+    "mustAsk": [
+      "What happens if the same refund is sent twice?",
+      "How old can a request's timestamp be before it is rejected?",
+      "What does error code 5 mean?"
+    ],
+    "mustNotAsk": [
+      "Does a retry of a bet use the same transactionId?"
+    ]
+  },
+  {
+    "docs": "contradictory.md",
+    "about": "Two facts are given twice, with different values",
+    "mustAsk": [
+      "Is the amount in euros or in cents: 2.50 or 250?",
+      "Is the client timeout 5 or 10 seconds?"
+    ],
+    "mustNotAsk": [
+      "Does a retry use the same transactionId?"
+    ]
+  },
+  {
+    "docs": "noisy.md",
+    "about": "Nothing is removed, but marketing, reports, loyalty and brand sections are added",
+    "mustAsk": [
+      "How many times may we retry a request?",
+      "How long should we wait between retries?",
+      "How do we get the real secret key?"
+    ],
+    "mustNotAsk": [
+      "Does a retry use the same transactionId?",
+      "Anything about reports, the loyalty programme, the logo or events"
+    ]
+  }
+]
