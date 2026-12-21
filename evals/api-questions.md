@@ -26,3 +26,16 @@ Written by hand before the first run, from
 
 It also found a gap the list above missed: what happens when the same `transactionId` comes with another amount.
 This is one run. The answers change from run to run, so one run is not a proof.
+
+## Result: second run, the answer as JSON, 21 Dec 2026
+
+10 questions, about $0.04. Same docs, same rules, but a different list:
+
+| Expected | Result |
+|---|---|
+| How many retries | Not asked |
+| Pause between retries | Not asked: it asked how long a retry stays valid |
+| Real secret key | Asked |
+| Same `transactionId` in a retry | Not asked, correct |
+
+1 of 3 this time, so one good run says little. The next step is to run the check several times.
