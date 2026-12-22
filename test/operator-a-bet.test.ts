@@ -11,11 +11,13 @@ describe('placeOperatorABet', () => {
   let server: Server;
   let config: OperatorAConfig;
   let received: { path: string | undefined; body: any }[];
+  let lostAnswers: number; // how many answers get lost on the way back
 
   beforeEach(async () => {
     let balance = 100;
     const answers = new Map<string, object>();
     received = [];
+    lostAnswers = 0;
     server = createServer(async (request, response) => {
       let text = '';
       for await (const chunk of request) text += chunk;
@@ -27,6 +29,10 @@ describe('placeOperatorABet', () => {
         balance -= body.amount;
         answer = { error: 0, balance };
         answers.set(body.transactionId, answer);
+      }
+      if (received.length <= lostAnswers) {
+        request.socket.destroy(); // the bet is processed, but the answer never arrives
+        return;
       }
       response.writeHead(200, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify(answer));
@@ -60,5 +66,17 @@ describe('placeOperatorABet', () => {
   test('the same bet sent twice is charged once', async () => {
     await placeOperatorABet(config, bet);
     assert.deepEqual(await placeOperatorABet(config, bet), { ok: true, balance: 9450 });
+  });
+
+  test('the money is taken but the answer is lost: the bet is sent again and charged once', async () => {
+    lostAnswers = 1;
+    assert.deepEqual(await placeOperatorABet(config, bet), { ok: true, balance: 9450 });
+    assert.deepEqual(received.map((request) => request.body.transactionId), ['tx-1', 'tx-1']);
+  });
+
+  test('no answer twice: gives up with NO_ANSWER, the player does not wait longer', async () => {
+    lostAnswers = 10;
+    assert.deepEqual(await placeOperatorABet(config, bet), { ok: false, error: 'NO_ANSWER' });
+    assert.equal(received.length, 2);
   });
 });
