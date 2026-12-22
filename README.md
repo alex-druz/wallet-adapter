@@ -95,8 +95,17 @@ A timeout doesn't cancel anything, it only means that we stopped waiting. So the
   same answer and doesn't charge twice. A new id would be a new bet, and the player would pay twice.
 - **Refund the bet.** A refund can be repeated too: the money comes back once.
 
-For now the game has to do this itself; the adapter will do it on its own in the next steps of the
-[roadmap](#roadmap).
+The adapter does the first one itself. If a bet gets no answer, it waits a second and sends the same bet once more
+([`src/retry.ts`](src/retry.ts)):
+
+- **Only `NO_ANSWER` is repeated.** "Not enough money" is an answer, so asking again makes no sense.
+- **A bet gets two tries, not more**, because the player is waiting: with a 5 second limit that is already up to
+  11 seconds.
+- **Each pause is twice as long as the one before** (1, 2, 4 seconds), for calls that may take more tries. An
+  overloaded operator needs time, not more requests.
+
+If the second try gets no answer either, the game still receives `NO_ANSWER`. Refunding such a bet, and repeating
+wins and refunds, are the next steps of the [roadmap](#roadmap).
 
 ## Reading an operator's docs with Claude
 
@@ -178,8 +187,8 @@ node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-
 - [x] Operator A over HTTP: a signed balance request to [igaming-wallet-mock](https://github.com/alex-druz/igaming-wallet-mock)
 - [x] Operator A over HTTP: bet, win and refund
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
-- [ ] Safe retries: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
-- [ ] A bet that still has no answer is refunded; refunds wait in a queue until they are delivered
+- [x] Safe retries for bets: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
+- [ ] A bet that still has no answer is refunded; wins and refunds wait in a queue until they are delivered
 - [x] Claude reads an operator's API docs and lists the questions to ask the operator
 - [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
 - [ ] Automatic scoring of the list over several runs, compared with the scores given by hand

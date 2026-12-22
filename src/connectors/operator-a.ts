@@ -5,6 +5,7 @@
 
 import type { BetRequest, ErrorCode, RefundRequest, WalletResult, WinRequest } from '../contract.ts';
 import { fromMinor, toMinor } from '../money.ts';
+import { withRetry } from '../retry.ts';
 import { sign } from '../signing.ts';
 
 export function mapOperatorAError(code: number): ErrorCode {
@@ -83,13 +84,15 @@ export async function getOperatorABalance(config: OperatorAConfig, playerId: str
 }
 
 // Takes the bet from the player's balance. We count in cents, operator A wants a decimal: 500 -> 5.
+// No answer: one more try after a second. Not more, because the player is waiting.
 export async function placeOperatorABet(config: OperatorAConfig, request: BetRequest): Promise<WalletResult> {
-  return callOperatorA(config, '/wallet/bet', {
+  const sendBet = () => callOperatorA(config, '/wallet/bet', {
     playerId: request.playerId,
     roundId: request.roundId,
     transactionId: request.transactionId,
     amount: fromMinor(request.amount),
   });
+  return withRetry(sendBet, 2, 1000);
 }
 
 // Adds the win to the player's balance. The amount can be 0: a losing round.

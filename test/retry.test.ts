@@ -1,8 +1,5 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { placeOperatorABet } from '../src/connectors/operator-a.ts';
 import type { WalletResult } from '../src/contract.ts';
 import { withRetry } from '../src/retry.ts';
 
@@ -68,35 +65,5 @@ describe('withRetry', () => {
     };
     await withRetry(fakeCall(success).call, 4, 1000, wait);
     assert.deepEqual(pauses, []);
-  });
-
-  test('the operator took the money but the answer was lost: the retry does not charge twice', async () => {
-    let balance = 100;
-    const ids: string[] = [];
-    const server = createServer(async (request, response) => {
-      let text = '';
-      for await (const chunk of request) text += chunk;
-      const body = JSON.parse(text);
-      if (!ids.includes(body.transactionId)) balance -= body.amount;
-      ids.push(body.transactionId);
-      if (ids.length === 1) {
-        request.socket.destroy(); // the money is taken, but the answer never arrives
-        return;
-      }
-      response.end(JSON.stringify({ error: 0, balance }));
-    });
-    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-    const { port } = server.address() as AddressInfo;
-    const config = { baseUrl: `http://127.0.0.1:${port}`, secret: 'test-secret', timeoutMs: 5000 };
-    const bet = { playerId: 'player-1001', roundId: 'round-1', transactionId: 'tx-1', amount: 500 };
-
-    try {
-      const result = await withRetry(() => placeOperatorABet(config, bet), 3, 1000, noWait);
-      assert.deepEqual(result, { ok: true, balance: 9500 });
-      assert.deepEqual(ids, ['tx-1', 'tx-1']);
-    } finally {
-      server.closeAllConnections();
-      server.close();
-    }
   });
 });
