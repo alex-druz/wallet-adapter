@@ -38,7 +38,7 @@ Every operator has its own error codes. The game never sees them: it gets one se
 | `BAD_REQUEST` | the request itself is wrong | `4` |
 | `TRANSACTION_NOT_FOUND` | e.g. a win for a round the operator never saw | `5` |
 | `TRANSACTION_CANCELLED` | the transaction was already refunded | `6` |
-| `NO_ANSWER` | the operator can't be reached or sent no JSON: we don't know if the money moved | no code |
+| `NO_ANSWER` | the operator can't be reached, failed with HTTP 5xx or sent no JSON: we don't know if the money moved | no code |
 | `BET_REFUNDED` | no answer to the bet, so the adapter cancelled it: the money is safe | no code |
 | `UNKNOWN_ERROR` | an answer we don't understand | anything else |
 
@@ -67,7 +67,7 @@ How operator A's answers are read:
 | `error: 2` | `PLAYER_NOT_FOUND` | |
 | `error: 1, balance: 3` | `INSUFFICIENT_FUNDS` | a balance in the answer doesn't mean success, only `error: 0` does |
 | `error: 0`, no balance | `UNKNOWN_ERROR` | a broken answer: the adapter never invents a balance |
-| nothing, or not JSON | `NO_ANSWER` | see [below](#when-the-operator-doesnt-answer) |
+| nothing, HTTP 5xx, or not JSON | `NO_ANSWER` | see [below](#when-the-operator-doesnt-answer) |
 
 ## Signing requests
 
@@ -90,6 +90,7 @@ after a limit set for each operator (`timeoutMs`, 5 seconds in the examples), an
 instead of a crash or a frozen screen.
 
 **`NO_ANSWER` doesn't mean the bet failed.** The operator may have taken the money, and only the answer was lost.
+The same goes for HTTP 500: the operator can fail after it has already taken the money.
 A timeout doesn't cancel anything, it only means that we stopped waiting. So there are two safe ways out:
 
 - **Send the same bet again with the same `transactionId`.** An operator that already processed it returns the
@@ -101,7 +102,7 @@ The adapter does both itself. If a bet gets no answer, it waits a second and sen
 
 - **Only `NO_ANSWER` is repeated.** "Not enough money" is an answer, so asking again makes no sense.
 - **A bet gets two tries, not more**, because the player is waiting: with a 5 second limit that is already up to
-  11 seconds.
+  11 seconds, and up to 16 with the refund below.
 - **Each pause is twice as long as the one before** (1, 2, 4 seconds), for calls that may take more tries. An
   overloaded operator needs time, not more requests.
 
@@ -112,8 +113,8 @@ If the second try gets no answer either, the adapter refunds the bet, because th
   know where the money is. Such refunds will wait in a queue until they are delivered: the next step of the
   [roadmap](#roadmap).
 
-The bet may also reach the operator late, after the refund. A good wallet remembers the refund and rejects that bet,
-and igaming-wallet-mock does.
+The bet may also reach the operator late, after the refund. A good wallet remembers the refund and takes no money for
+that bet, and igaming-wallet-mock does this.
 
 ## Reading an operator's docs with Claude
 

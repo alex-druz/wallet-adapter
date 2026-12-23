@@ -72,6 +72,9 @@ export async function callOperatorA(config: OperatorAConfig, path: string, paylo
       body: body,
       signal: AbortSignal.timeout(config.timeoutMs),
     });
+    if (response.status >= 500) {
+      return { ok: false, error: 'NO_ANSWER' };
+    }
     const answer = await response.json();
     return readOperatorAResponse(answer);
   } catch {

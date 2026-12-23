@@ -12,6 +12,7 @@ describe('placeOperatorABet', () => {
   let config: OperatorAConfig;
   let received: { path: string | undefined; body: any }[];
   let lostAnswers: number; // how many answers get lost on the way back
+  let serverErrors: number; // how many requests are processed but answered with HTTP 500
 
   beforeEach(async () => {
     let balance = 100;
@@ -20,6 +21,7 @@ describe('placeOperatorABet', () => {
     const refunded = new Set<string>();
     received = [];
     lostAnswers = 0;
+    serverErrors = 0;
     server = createServer(async (request, response) => {
       let text = '';
       for await (const chunk of request) text += chunk;
@@ -40,6 +42,11 @@ describe('placeOperatorABet', () => {
       }
       if (received.length <= lostAnswers) {
         request.socket.destroy(); // the request is processed, but the answer never arrives
+        return;
+      }
+      if (received.length <= serverErrors) {
+        response.writeHead(500, { 'Content-Type': 'application/json' });
+        response.end(JSON.stringify({ error: 'internal_error' }));
         return;
       }
       response.writeHead(200, { 'Content-Type': 'application/json' });
@@ -94,6 +101,18 @@ describe('placeOperatorABet', () => {
     lostAnswers = 10;
     assert.deepEqual(await placeOperatorABet(config, bet), { ok: false, error: 'NO_ANSWER' });
     assert.equal(received.length, 3);
+  });
+
+  test('HTTP 500 after the money was taken: the bet is sent again and charged once', async () => {
+    serverErrors = 1;
+    assert.deepEqual(await placeOperatorABet(config, bet), { ok: true, balance: 9450 });
+    assert.equal(received.length, 2);
+  });
+
+  test('HTTP 500 twice: the bet is refunded', async () => {
+    serverErrors = 2;
+    assert.deepEqual(await placeOperatorABet(config, bet), { ok: false, error: 'BET_REFUNDED' });
+    assert.deepEqual(received.map((request) => request.path), ['/wallet/bet', '/wallet/bet', '/wallet/refund']);
   });
 
   test('"not enough money" is an answer: no refund', async () => {
