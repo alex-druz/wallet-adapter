@@ -39,6 +39,7 @@ Every operator has its own error codes. The game never sees them: it gets one se
 | `TRANSACTION_NOT_FOUND` | e.g. a win for a round the operator never saw | `5` |
 | `TRANSACTION_CANCELLED` | the transaction was already refunded | `6` |
 | `NO_ANSWER` | the operator can't be reached or sent no JSON: we don't know if the money moved | no code |
+| `BET_REFUNDED` | no answer to the bet, so the adapter cancelled it: the money is safe | no code |
 | `UNKNOWN_ERROR` | an answer we don't understand | anything else |
 
 - `0` is not in the table: for operator A it means success, so it never reaches the translation.
@@ -95,7 +96,7 @@ A timeout doesn't cancel anything, it only means that we stopped waiting. So the
   same answer and doesn't charge twice. A new id would be a new bet, and the player would pay twice.
 - **Refund the bet.** A refund can be repeated too: the money comes back once.
 
-The adapter does the first one itself. If a bet gets no answer, it waits a second and sends the same bet once more
+The adapter does both itself. If a bet gets no answer, it waits a second and sends the same bet once more
 ([`src/retry.ts`](src/retry.ts)):
 
 - **Only `NO_ANSWER` is repeated.** "Not enough money" is an answer, so asking again makes no sense.
@@ -104,8 +105,15 @@ The adapter does the first one itself. If a bet gets no answer, it waits a secon
 - **Each pause is twice as long as the one before** (1, 2, 4 seconds), for calls that may take more tries. An
   overloaded operator needs time, not more requests.
 
-If the second try gets no answer either, the game still receives `NO_ANSWER`. Refunding such a bet, and repeating
-wins and refunds, are the next steps of the [roadmap](#roadmap).
+If the second try gets no answer either, the adapter refunds the bet, because the round can't start:
+
+- **The refund is confirmed:** the game gets `BET_REFUNDED`. The player has the money, and a new bet is safe.
+- **No answer to the refund either, or the operator refuses it:** the game gets `NO_ANSWER`, because we still don't
+  know where the money is. Such refunds will wait in a queue until they are delivered: the next step of the
+  [roadmap](#roadmap).
+
+The bet may also reach the operator late, after the refund. A good wallet remembers the refund and rejects that bet,
+and igaming-wallet-mock does.
 
 ## Reading an operator's docs with Claude
 
@@ -188,7 +196,8 @@ node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-
 - [x] Operator A over HTTP: bet, win and refund
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
 - [x] Safe retries for bets: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
-- [ ] A bet that still has no answer is refunded; wins and refunds wait in a queue until they are delivered
+- [x] A bet that still has no answer is refunded
+- [ ] Wins and refunds wait in a queue until they are delivered
 - [x] Claude reads an operator's API docs and lists the questions to ask the operator
 - [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
 - [ ] Automatic scoring of the list over several runs, compared with the scores given by hand

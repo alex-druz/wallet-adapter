@@ -85,6 +85,7 @@ export async function getOperatorABalance(config: OperatorAConfig, playerId: str
 
 // Takes the bet from the player's balance. We count in cents, operator A wants a decimal: 500 -> 5.
 // No answer: one more try after a second. Not more, because the player is waiting.
+// Still no answer: cancel the bet, so the player doesn't pay for a round that never started.
 export async function placeOperatorABet(config: OperatorAConfig, request: BetRequest): Promise<WalletResult> {
   const sendBet = () => callOperatorA(config, '/wallet/bet', {
     playerId: request.playerId,
@@ -92,7 +93,16 @@ export async function placeOperatorABet(config: OperatorAConfig, request: BetReq
     transactionId: request.transactionId,
     amount: fromMinor(request.amount),
   });
-  return withRetry(sendBet, 2, 1000);
+  const bet = await withRetry(sendBet, 2, 1000);
+  if (bet.ok || bet.error !== 'NO_ANSWER') {
+    return bet;
+  }
+
+  const refund = await refundOperatorABet(config, { playerId: request.playerId, transactionId: request.transactionId });
+  if (refund.ok) {
+    return { ok: false, error: 'BET_REFUNDED' };
+  }
+  return bet;
 }
 
 // Adds the win to the player's balance. The amount can be 0: a losing round.

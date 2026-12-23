@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { placeOperatorABet } from '../src/connectors/operator-a.ts';
+import { placeOperatorABet, refundOperatorABet } from '../src/connectors/operator-a.ts';
 import type { OperatorAConfig } from '../src/connectors/operator-a.ts';
 
 // A fake operator A with one player who has 100.00. It remembers transactions, like the real one.
@@ -16,6 +16,8 @@ describe('placeOperatorABet', () => {
   beforeEach(async () => {
     let balance = 100;
     const answers = new Map<string, object>();
+    const charged = new Map<string, number>();
+    const refunded = new Set<string>();
     received = [];
     lostAnswers = 0;
     server = createServer(async (request, response) => {
@@ -24,14 +26,20 @@ describe('placeOperatorABet', () => {
       const body = JSON.parse(text);
       received.push({ path: request.url, body });
       let answer = answers.get(body.transactionId);
+      if (request.url === '/wallet/refund') {
+        if (answer && !refunded.has(body.transactionId)) balance += charged.get(body.transactionId) ?? 0;
+        refunded.add(body.transactionId);
+        answer = { error: 0, balance };
+      }
       if (!answer && body.amount > balance) answer = { error: 1, balance };
       if (!answer) {
         balance -= body.amount;
         answer = { error: 0, balance };
         answers.set(body.transactionId, answer);
+        charged.set(body.transactionId, body.amount);
       }
       if (received.length <= lostAnswers) {
-        request.socket.destroy(); // the bet is processed, but the answer never arrives
+        request.socket.destroy(); // the request is processed, but the answer never arrives
         return;
       }
       response.writeHead(200, { 'Content-Type': 'application/json' });
@@ -74,9 +82,22 @@ describe('placeOperatorABet', () => {
     assert.deepEqual(received.map((request) => request.body.transactionId), ['tx-1', 'tx-1']);
   });
 
-  test('no answer twice: gives up with NO_ANSWER, the player does not wait longer', async () => {
+  test('no answer twice: the bet is refunded and the money is back', async () => {
+    lostAnswers = 2;
+    assert.deepEqual(await placeOperatorABet(config, bet), { ok: false, error: 'BET_REFUNDED' });
+    assert.deepEqual(received.map((request) => request.path), ['/wallet/bet', '/wallet/bet', '/wallet/refund']);
+    assert.deepEqual(received[2]?.body, { playerId: 'player-1001', transactionId: 'tx-1' });
+    assert.deepEqual(await refundOperatorABet(config, bet), { ok: true, balance: 10000 });
+  });
+
+  test('no answer to the refund either: NO_ANSWER, because we still do not know', async () => {
     lostAnswers = 10;
     assert.deepEqual(await placeOperatorABet(config, bet), { ok: false, error: 'NO_ANSWER' });
-    assert.equal(received.length, 2);
+    assert.equal(received.length, 3);
+  });
+
+  test('"not enough money" is an answer: no refund', async () => {
+    await placeOperatorABet(config, { ...bet, amount: 10001 });
+    assert.equal(received.length, 1);
   });
 });
