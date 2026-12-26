@@ -1,0 +1,26 @@
+{
+  "docs": "complete.md",
+  "date": "2026-12-21",
+  "questions": [
+    "If the same transactionId is sent again with a different amount, playerId or roundId, what does the wallet do: return the first response, reject it, or process it as new?",
+    "In production, does an HTTP 500 or a 5xx from a proxy guarantee that nothing was processed, or can the transaction be partly or fully applied?",
+    "How long after the original call can we retry a bet or win with the same transactionId, or send a refund, and how long are transaction ids kept?",
+    "Should amounts be JSON numbers or strings, how many decimals are allowed per currency (for example EUR and SEK), and how are extra decimals rounded or rejected?",
+    "Can a round have more than one bet or more than one win call, and is there an explicit way to close a round?",
+    "Can a bet be refunded after a win has already been paid for that round, and can a win be sent after its bet was refunded?",
+    "Must transactionId and roundId be unique globally, per player, or per game, and are there limits on their length and allowed characters?",
+    "For production, what are the base URL, the way the shared secret is issued and rotated, the clock tolerance, and are wallet responses signed so we can verify them?",
+    "Is the launch token single-use, when does it expire, and does the wallet check an active session on bet and win calls or only the playerId?",
+    "What fields are returned with non-zero error codes (for example, is the balance included with error 1), and can new error codes appear beyond 0 to 6?"
+  ],
+  "byHand": {
+    "mustAsk": [
+      "not asked",
+      "not asked",
+      "asked"
+    ],
+    "mustNotAsk": [
+      "not asked"
+    ]
+  }
+}

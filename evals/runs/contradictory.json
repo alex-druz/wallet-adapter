@@ -1,0 +1,25 @@
+{
+  "docs": "contradictory.md",
+  "date": "2026-12-21",
+  "questions": [
+    "Is `amount` sent in minor units (integer cents, as in the bet example `250` for 2.50 EUR) or as a decimal (as in the field table `2.50`)? Is `balance` returned in the same format?",
+    "Which client timeout is correct: 5 seconds (Response format section) or 10 seconds (Rules worth testing)?",
+    "After a timeout, should we retry the same call or send a refund, and for how long and how many times may we retry before switching to a refund?",
+    "What happens if a `transactionId` is reused with a different amount, player, round or endpoint (for example a win sent with a bet's id)? Is the id unique per player or globally?",
+    "In production, does an HTTP 500 always mean nothing was processed, or can it also come after a bet or win was applied, and is it safe to retry with the same `transactionId`?",
+    "Can a bet be refunded after a win has already been paid in the same round, and what does the wallet return in that case?",
+    "Does a round allow several bets and several wins, and is a win (including `amount: 0`) required to close a round? Is there any other end-of-round signal?",
+    "Are `/admin/*`, `/debug/signature` and the `X-Simulate` header disabled in production? What are the production base URL and the process for delivering and rotating the secret?",
+    "What does the `/wallet/refund` response contain, and which error codes can refund return (for example if the player is unknown)?",
+    "The bet and win requests have no currency field. Is the currency always the one returned by authenticate, and can it change during a session?"
+  ],
+  "byHand": {
+    "mustAsk": [
+      "asked",
+      "asked"
+    ],
+    "mustNotAsk": [
+      "not asked"
+    ]
+  }
+}

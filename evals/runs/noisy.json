@@ -1,0 +1,27 @@
+{
+  "docs": "noisy.md",
+  "date": "2026-12-21",
+  "questions": [
+    "Should amount be sent as a JSON number or a string, and what decimal precision and rounding apply per currency (e.g. EUR vs SEK)?",
+    "What happens if a repeated transactionId arrives with a different amount, playerId or roundId: is it rejected, or is the first response returned?",
+    "How long are transactionIds kept for idempotency, and what client timeout and retry schedule do you recommend for bet, win and refund in production?",
+    "In production, is an HTTP 500 guaranteed to mean nothing was processed, or should we treat it like a timeout and retry or refund?",
+    "Can a bet be refunded after a win was already paid in the same round, and can a win be paid for a round whose bet was refunded?",
+    "Are multiple bets and multiple wins allowed per roundId, and is there any way to mark a round as finished?",
+    "What are the production base URL (HTTPS?), the secret delivery and rotation process, and any IP allowlisting?",
+    "Are /admin/*, /debug/signature and the X-Simulate header disabled in production, and are your responses signed so we can verify them?",
+    "How long is a launch token valid, can it be used more than once (e.g. on reconnect), and is error 3 ever returned outside authenticate?",
+    "What fields do refund responses and non-zero error responses contain, for example is the current balance included with error 1?"
+  ],
+  "byHand": {
+    "mustAsk": [
+      "partly",
+      "partly",
+      "asked"
+    ],
+    "mustNotAsk": [
+      "not asked",
+      "not asked"
+    ]
+  }
+}
