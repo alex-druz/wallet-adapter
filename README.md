@@ -6,6 +6,9 @@ An integration adapter in TypeScript. A game provider talks to **one** wallet AP
 translates each call to the wallet of the operator the player belongs to. Each operator speaks its own
 dialect: different amount formats, error codes and request signing.
 
+The repo also has an [assistant](#questions-for-an-operator-with-claude) for the first step of every integration: it
+reads an operator's API docs with Claude and prepares the questions for the kick-off call.
+
 🚧 Work in progress: see the [roadmap](#roadmap) for what is done.
 
 ## Handling money
@@ -116,12 +119,35 @@ If the second try gets no answer either, the adapter refunds the bet, because th
 The bet may also reach the operator late, after the refund. A good wallet remembers the refund and takes no money for
 that bet, and igaming-wallet-mock does this.
 
-## Reading an operator's docs with Claude
+## Questions for an operator, with Claude
 
 Every new operator starts with its API docs, and the most expensive mistakes hide in what the docs don't say.
-[`examples/find-questions.ts`](examples/find-questions.ts) gives the docs to Claude and gets back a list of
-questions for the operator as JSON, each with a topic and the risk of not knowing the answer. For now it is one
-request to the Claude API, not an agent, and a person reviews the list before it goes to anyone.
+The assistant reads the docs before the kick-off call and prepares a list of questions:
+
+1. Put the docs into a folder with the operator's name: PDF, a saved web page, `.md` or `.txt`, also several files.
+2. Run one command:
+
+   ```bash
+   npm run questions operator-b
+   ```
+
+3. Open the CSV file that appears in the same folder. Each row has a question, the risk of not knowing the answer,
+   and two empty columns: whether to ask it, and the operator's answer.
+
+There are two examples with made-up docs:
+
+| Operator | Docs | Questions |
+|---|---|---|
+| A | [one text file](operators/operator-a) | [example](operators/operator-a/example-questions.csv) |
+| B | [a web page and a PDF](operators/operator-b) | [example](operators/operator-b/example-questions.csv) |
+
+For operator B, the first question is about an error code that the web page uses and the PDF doesn't list, so it
+takes both files to notice it.
+
+It needs an API key in the file `~/.wallet-adapter.env`, outside the repo (`ANTHROPIC_API_KEY=...`). One run on an
+example costs about $0.05. Folders of other operators are ignored by Git, so their docs never get into the repo.
+
+How it works: it is one request to the Claude API, not an agent, and a person decides which questions to ask.
 
 - **The docs are the only source.** Without them the model answers how wallets usually work, and an integration
   needs to know how this one works. The rules are in
@@ -134,8 +160,10 @@ request to the Claude API, not an agent, and a person reviews the list before it
   a model that asks about everything would get a perfect score.
 - **The unit tests talk to a fake Claude**, so they are free and need no API key.
 
+### Can it be trusted?
+
 To see where the model can be trusted, it reads docs that are broken on purpose ([`evals/docs`](evals/docs)). Scored
-by hand, one run each, two for the first row:
+by hand, with the first version of the rules, one run each, two for the first row:
 
 | Docs | Expected questions it asked | Asked something it should not |
 |---|---|---|
@@ -152,7 +180,12 @@ change from run to run, so this is a first impression, not a proof. Details:
 Reading every list by hand takes time, so a second request to Claude scores them:
 [`src/onboarding/score-questions.ts`](src/onboarding/score-questions.ts). On these runs it agreed with the scores
 given by hand in 15 of 16 the first time and 14 of 16 the second. It has not been checked on new runs yet.
-An example of the report: [`evals/example-report.csv`](evals/example-report.csv).
+An example of the report: [`evals/example-report.csv`](evals/example-report.csv). To score the saved runs again
+(about $0.04):
+
+```bash
+node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
+```
 
 ## Run
 
@@ -185,30 +218,9 @@ refund       { ok: true, balance: 10750 }
 refund again { ok: true, balance: 10750 }
 ```
 
-To read an operator's docs with Claude, keep an API key in the file `~/.wallet-adapter.env`, outside the repo
-(`ANTHROPIC_API_KEY=...`). Put the docs (PDF, a saved web page, `.md` or `.txt`, also several files) into a folder with
-the operator's name and run one command. There are two examples with made-up docs:
-[`operator-a`](operators/operator-a) is one text file, [`operator-b`](operators/operator-b) is a web page and a PDF:
-
-```bash
-npm run questions operator-a
-```
-
-The questions are saved in the same folder as a CSV file, with two empty columns: whether to ask the question, and
-the operator's answer. One run on the example costs about $0.05. Folders of other operators are ignored by Git, so
-their docs never get into the repo.
-
-What comes out: the questions for [operator A](operators/operator-a/example-questions.csv) and for
-[operator B](operators/operator-b/example-questions.csv). For operator B, the first question is about an error code
-that the web page uses in an example and the PDF doesn't list, so it takes both files to notice it.
-
-To score the saved runs (about $0.04), run this. The full table is saved as a CSV file in `reports/`:
-
-```bash
-node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
-```
-
 ## Roadmap
+
+**Adapter**
 
 - [x] Money in integer cents
 - [x] Error code contract, operator A's codes mapped to it
@@ -220,6 +232,15 @@ node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
 - [x] Safe retries for bets: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
 - [x] A bet that still has no answer is refunded
 - [ ] Wins and refunds wait in a queue until they are delivered
+- [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
+      instead of signed requests
+- [ ] HTTP API for the game, with an API key check: the adapter only answers callers it knows
+- [ ] Reconciliation: compare our transactions with the operator's
+- [ ] Webhook from operator B that confirms a refund: check the signature, ignore duplicates, survive redelivery
+- [ ] Docs: OpenAPI spec, sequence diagrams, operator onboarding checklist, incident runbook
+
+**Assistant**
+
 - [x] Claude reads an operator's API docs and lists the questions to ask the operator
 - [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
 - [x] Automatic scoring of the list, compared with the scores given by hand, with a CSV report
@@ -228,12 +249,6 @@ node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
 - [ ] One command for new runs: read the test docs several times, score every list, save the report
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result
-- [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
-      instead of signed requests
-- [ ] HTTP API for the game, with an API key check: the adapter only answers callers it knows
-- [ ] Reconciliation: compare our transactions with the operator's
-- [ ] Webhook from operator B that confirms a refund: check the signature, ignore duplicates, survive redelivery
-- [ ] Docs: OpenAPI spec, sequence diagrams, operator onboarding checklist, incident runbook
 
 ## Note
 
