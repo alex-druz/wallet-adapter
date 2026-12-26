@@ -35,3 +35,12 @@ test('noisy.md keeps every line of complete.md', () => {
     assert.ok(noisy.includes(line), line);
   }
 });
+
+test('every saved run has a score by hand for each expected question', () => {
+  for (const file of readdirSync(new URL('runs/', evals))) {
+    const run = JSON.parse(readFileSync(new URL(`runs/${file}`, evals), 'utf8'));
+    const item = expected.find((candidate) => candidate.docs === run.docs);
+    assert.equal(run.byHand.mustAsk.length, item?.mustAsk.length, file);
+    assert.equal(run.byHand.mustNotAsk.length, item?.mustNotAsk.length, file);
+  }
+});

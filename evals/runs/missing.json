@@ -1,0 +1,26 @@
+{
+  "docs": "missing.md",
+  "date": "2026-12-21",
+  "questions": [
+    "The failure example returns error 5 \"declined\", but code 5 is missing from the error table. What does code 5 mean, and should we retry it, refund the bet, or treat it as final?",
+    "How many seconds old can X-Timestamp be before a request is rejected, how much clock skew is allowed, and are future timestamps accepted?",
+    "When we retry a bet or win after a timeout, should we re-sign it with a fresh timestamp, and is it still deduplicated by transactionId however long after the original it arrives?",
+    "Is refund idempotent? What happens if the same refund is sent twice, and what does its response contain?",
+    "What happens if a bet or win is resent with the same transactionId but a different amount, playerId or roundId?",
+    "Should amounts be sent as JSON numbers or strings, and how many decimal places are allowed per currency (for example EUR and SEK)? How is rounding handled?",
+    "Can a round have more than one win, does a round need an explicit close (for example a zero win), and can a round have more than one bet?",
+    "What happens if we refund a bet after its round already has a win, or send a win after the bet was refunded? Can wins be refunded?",
+    "In production, can an HTTP 500 or other non-200 response happen after the request was already processed? What timeout and retry limits do you recommend?",
+    "Are responses signed so we can verify them? Will the unsigned /admin and /debug endpoints be disabled in production, and how will we receive the production secret and base URL?"
+  ],
+  "byHand": {
+    "mustAsk": [
+      "asked",
+      "asked",
+      "asked"
+    ],
+    "mustNotAsk": [
+      "not asked"
+    ]
+  }
+}

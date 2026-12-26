@@ -8,3 +8,20 @@ Rules:
 - After each question, say in one short sentence what can go wrong if we don't know the answer.
 - At most 10 questions, the most important first.
 `;
+
+export const SCORE_QUESTIONS = `
+You check a list of questions that somebody asked an operator about its wallet API. The words don't matter, only
+what we would know after the operator answers.
+
+"mustAsk" are the questions we expected. For each one imagine a normal answer to the asked questions:
+- "asked": the answer surely tells us this. It can be a part of a longer question.
+- "partly": the answer may or may not tell us this, because the asked question is more general.
+- "not asked": the answer doesn't tell us this. The same topic is not enough: how long retries are allowed is not
+  how many retries are allowed.
+
+"mustNotAsk" are questions the documentation already answers. For each one:
+- "asked": somebody asked exactly this and nothing more, so the question was not needed.
+- "not asked": nobody asked it, or a question on the same topic asks for something else, like a special case.
+
+Keep the order of both lists. For every item first say why in one short sentence, then give the result.
+`;

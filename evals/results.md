@@ -14,3 +14,13 @@ Nothing about the added marketing, reports or loyalty sections.
 
 First impression, to be checked with more runs: a gap that leaves a trace in the text (an unexplained code, two
 different numbers) is found, and a topic the docs never mention is easier to miss.
+
+## Scoring with Claude
+
+[`examples/score-runs.ts`](../examples/score-runs.ts) gives the saved runs in [`runs`](runs) to a second Claude
+request, which scores them by the rules in [`instructions.ts`](../src/onboarding/instructions.ts). On 26 Dec 2026 it
+agreed with the scores given by hand in **15 of 16**, and in **14 of 16** when it was run again, for about $0.04 each.
+The second run is saved in [`example-report.csv`](example-report.csv). All the differences are one judgement call: does
+a question about the "retry schedule" ask for the number of retries and the pause between them?
+
+The rules were written with these four runs in view, so the real check is on new ones.

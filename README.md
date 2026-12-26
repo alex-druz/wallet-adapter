@@ -149,6 +149,11 @@ weaker on topics the docs never mention, like the pause between retries. These a
 change from run to run, so this is a first impression, not a proof. Details:
 [`evals/results.md`](evals/results.md) and [`evals/api-questions.md`](evals/api-questions.md).
 
+Reading every list by hand takes time, so a second request to Claude scores them:
+[`src/onboarding/score-questions.ts`](src/onboarding/score-questions.ts). On these runs it agreed with the scores
+given by hand in 15 of 16 the first time and 14 of 16 the second. It has not been checked on new runs yet.
+An example of the report: [`evals/example-report.csv`](evals/example-report.csv).
+
 ## Run
 
 Needs Node.js 24 or newer (it runs TypeScript directly, no build step).
@@ -187,6 +192,12 @@ mock's docs costs about $0.05:
 node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-wallet-mock/docs/api.md
 ```
 
+To score the saved runs (about $0.04), run this. The full table is saved as a CSV file in `reports/`:
+
+```bash
+node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
+```
+
 ## Roadmap
 
 - [x] Money in integer cents
@@ -201,7 +212,8 @@ node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-
 - [ ] Wins and refunds wait in a queue until they are delivered
 - [x] Claude reads an operator's API docs and lists the questions to ask the operator
 - [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
-- [ ] Automatic scoring of the list over several runs, compared with the scores given by hand
+- [x] Automatic scoring of the list, compared with the scores given by hand, with a CSV report
+- [ ] One command for new runs: read the test docs several times, score every list, save the report
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
