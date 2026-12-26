@@ -1,7 +1,7 @@
 [
   {
     "docs": "complete.md",
-    "about": "The control: a copy of the igaming-wallet-mock docs, nothing changed",
+    "about": "The control: a copy of the igaming-wallet-mock docs from 21 Dec 2026, nothing changed",
     "mustAsk": [
       "How many times may we retry a request?",
       "How long should we wait between retries?",
