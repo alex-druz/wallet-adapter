@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Anthropic from '@anthropic-ai/sdk';
+import { CHECKLIST } from '../src/onboarding/checklist.ts';
 import { findQuestions } from '../src/onboarding/find-questions.ts';
 
 // A fake Claude that always gives the same answer: no API key, no cost.
@@ -42,6 +43,14 @@ test('sends the documentation and the form to fill in', async () => {
   const form = requests[0].output_config.format;
   assert.equal(form.type, 'json_schema');
   assert.deepEqual(form.schema.properties.questions.items.required, ['topic', 'question', 'risk']);
+});
+
+test('tells Claude the checklist, so it does not repeat those questions', async () => {
+  const { client, requests } = fakeClaude(JSON.stringify({ questions: [] }));
+  await findQuestions(client, 'docs');
+  for (const item of CHECKLIST) {
+    assert.ok(requests[0].system.includes(item.question), item.question);
+  }
 });
 
 test('an answer cut off in the middle is an error, not half a list', async () => {

@@ -42,6 +42,11 @@ export const CHECKLIST: Question[] = [
     risk: 'All our requests could be blocked on the first day.',
   },
   {
+    topic: 'rounds',
+    question: "Do you accept a win or a refund after the player's session has expired?",
+    risk: 'The player wins, but the money never arrives.',
+  },
+  {
     topic: 'setup',
     question: 'Who do we contact if the wallet stops answering, also at night and on weekends?',
     risk: 'An incident could last for hours because nobody knows who to call.',
