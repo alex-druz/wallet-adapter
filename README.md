@@ -185,12 +185,17 @@ refund       { ok: true, balance: 10750 }
 refund again { ok: true, balance: 10750 }
 ```
 
-To read the docs with Claude, keep an API key in a file outside the repo (`ANTHROPIC_API_KEY=...`). One run on the
-mock's docs costs about $0.05:
+To read an operator's docs with Claude, keep an API key in the file `~/.wallet-adapter.env`, outside the repo
+(`ANTHROPIC_API_KEY=...`). Put the docs (`.md` or `.txt`) into a folder with the operator's name and run one command.
+There is an example with made-up docs in [`operators/operator-a`](operators/operator-a):
 
 ```bash
-node --env-file=$HOME/.wallet-adapter.env examples/find-questions.ts ../igaming-wallet-mock/docs/api.md
+npm run questions operator-a
 ```
+
+The questions are saved in the same folder as a CSV file, with two empty columns: whether to ask the question, and
+the operator's answer. One run on the example costs about $0.05. Folders of other operators are ignored by Git, so
+their docs never get into the repo.
 
 To score the saved runs (about $0.04), run this. The full table is saved as a CSV file in `reports/`:
 
@@ -213,6 +218,8 @@ node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
 - [x] Claude reads an operator's API docs and lists the questions to ask the operator
 - [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
 - [x] Automatic scoring of the list, compared with the scores given by hand, with a CSV report
+- [x] One command: a folder with an operator's docs in, a CSV file with the questions out
+- [ ] Read PDF and HTML docs
 - [ ] One command for new runs: read the test docs several times, score every list, save the report
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result

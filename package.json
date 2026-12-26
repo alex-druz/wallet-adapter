@@ -10,7 +10,8 @@
   "scripts": {
     "start": "node src/server.ts",
     "test": "node --test",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "questions": "node --env-file=$HOME/.wallet-adapter.env src/onboarding/prepare-questions.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
