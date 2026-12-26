@@ -186,8 +186,9 @@ refund again { ok: true, balance: 10750 }
 ```
 
 To read an operator's docs with Claude, keep an API key in the file `~/.wallet-adapter.env`, outside the repo
-(`ANTHROPIC_API_KEY=...`). Put the docs (`.md` or `.txt`) into a folder with the operator's name and run one command.
-There is an example with made-up docs in [`operators/operator-a`](operators/operator-a):
+(`ANTHROPIC_API_KEY=...`). Put the docs (PDF, a saved web page, `.md` or `.txt`, also several files) into a folder with
+the operator's name and run one command. There are two examples with made-up docs:
+[`operator-a`](operators/operator-a) is one text file, [`operator-b`](operators/operator-b) is a web page and a PDF:
 
 ```bash
 npm run questions operator-a
@@ -196,6 +197,10 @@ npm run questions operator-a
 The questions are saved in the same folder as a CSV file, with two empty columns: whether to ask the question, and
 the operator's answer. One run on the example costs about $0.05. Folders of other operators are ignored by Git, so
 their docs never get into the repo.
+
+What comes out: the questions for [operator A](operators/operator-a/example-questions.csv) and for
+[operator B](operators/operator-b/example-questions.csv). For operator B, the first question is about an error code
+that the web page uses in an example and the PDF doesn't list, so it takes both files to notice it.
 
 To score the saved runs (about $0.04), run this. The full table is saved as a CSV file in `reports/`:
 
@@ -219,7 +224,7 @@ node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
 - [x] The list as JSON, plus a fixed checklist; test docs with missing, extra and contradictory parts
 - [x] Automatic scoring of the list, compared with the scores given by hand, with a CSV report
 - [x] One command: a folder with an operator's docs in, a CSV file with the questions out
-- [ ] Read PDF and HTML docs
+- [x] Read PDF and HTML docs
 - [ ] One command for new runs: read the test docs several times, score every list, save the report
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result

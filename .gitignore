@@ -3,7 +3,8 @@ node_modules/
 .DS_Store
 .env
 reports/
-# Docs of operators stay on this computer, only the made-up example is in the repo
+# Docs of operators stay on this computer, only the made-up examples are in the repo
 operators/*
 !operators/operator-a/
-operators/operator-a/questions-*.csv
+!operators/operator-b/
+operators/*/questions-*.csv

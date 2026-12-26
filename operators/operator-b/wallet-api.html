@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Operator B: Wallet API</title>
+  <style>
+    body { font-family: sans-serif; max-width: 800px; margin: 40px auto; }
+    td, th { border: 1px solid #ccc; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <nav><a href="#">Home</a> <a href="#">Products</a> <a href="#">Contact sales</a></nav>
+
+  <h1>Operator B: Wallet API</h1>
+  <p>This operator is made up. The page is an example for the assistant in this repo.</p>
+  <p>The error codes are in a separate file, <b>error-codes.pdf</b>.</p>
+
+  <h2>Access</h2>
+  <p>Get an access token with OAuth 2.0 (client credentials): <code>POST /oauth/token</code> with your
+  <code>client_id</code> and <code>client_secret</code>. Send it with every request:
+  <code>Authorization: Bearer &lt;token&gt;</code>. Tokens expire.</p>
+
+  <h2>Money</h2>
+  <p>All amounts are whole numbers in the smallest unit of the currency. 2.50 EUR is sent as <code>250</code>.</p>
+
+  <h2>Calls</h2>
+  <table>
+    <tr><th>Call</th><th>What it does</th><th>Fields</th></tr>
+    <tr><td><code>POST /v2/debit</code></td><td>Takes a bet</td><td>userId, gameRound, txId, amount, currency</td></tr>
+    <tr><td><code>POST /v2/credit</code></td><td>Pays a win</td><td>userId, gameRound, txId, amount, currency</td></tr>
+    <tr><td><code>POST /v2/rollback</code></td><td>Cancels a debit</td><td>userId, txId</td></tr>
+  </table>
+
+  <h2>Answers</h2>
+  <p>A successful call:</p>
+  <pre>{ "status": "OK", "balance": 9750 }</pre>
+  <p>A failed call:</p>
+  <pre>{ "status": "ERROR", "code": "W-09" }</pre>
+
+  <h2>Rollback</h2>
+  <p>A rollback is confirmed later with a webhook to your server. Until then its status is <code>PENDING</code>.</p>
+
+  <footer>Made-up example</footer>
+</body>
+</html>

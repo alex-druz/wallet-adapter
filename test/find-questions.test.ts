@@ -39,7 +39,7 @@ test('returns the questions as a list the code can read', async () => {
 test('sends the documentation and the form to fill in', async () => {
   const { client, requests } = fakeClaude(JSON.stringify({ questions: [] }));
   await findQuestions(client, 'POST /wallet/bet');
-  assert.match(requests[0].messages[0].content, /POST \/wallet\/bet/);
+  assert.equal(requests[0].messages[0].content[1].text, 'POST /wallet/bet');
   const form = requests[0].output_config.format;
   assert.equal(form.type, 'json_schema');
   assert.deepEqual(form.schema.properties.questions.items.required, ['topic', 'question', 'risk']);
