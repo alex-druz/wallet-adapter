@@ -162,30 +162,31 @@ How it works: it is one request to the Claude API, not an agent, and a person de
 
 ### Can it be trusted?
 
-To see where the model can be trusted, it reads docs that are broken on purpose ([`evals/docs`](evals/docs)). Scored
-by hand, with the first version of the rules, one run each, two for the first row:
+To see where the model can be trusted, it reads docs that are broken on purpose ([`evals/docs`](evals/docs)). One
+command asks for new questions and gives them to a second Claude request, which scores them against the expected
+ones:
+
+```bash
+npm run evals     # one run on each document, or up to five: npm run evals 3
+```
+
+One run on each document, 27 Dec 2026, about $0.22 in total:
 
 | Docs | Expected questions it asked | Asked something it should not |
 |---|---|---|
-| Unchanged wallet mock docs | 2 of 3 and 1 partly, then 1 of 3 | no |
+| Unchanged wallet mock docs | 2 of 3 and 1 partly | no |
 | Three facts removed | 3 of 3 | no |
 | Two facts that contradict each other | 2 of 2 | no |
-| Marketing and other noise added | 1 of 3 and 2 partly | no |
+| Marketing and other noise added | 2 of 3 and 1 partly | no |
 
 So far it finds gaps that leave a trace in the text, like an unexplained error code or two different timeouts. It is
-weaker on topics the docs never mention, like the pause between retries. These are only a few runs, and the answers
-change from run to run, so this is a first impression, not a proof. Details:
+weaker on topics the docs never mention: it asks how long and how often to retry, but not how many times. The answers
+change from run to run, so this is a first impression, not a proof.
+
+The command saves a CSV report with every score, the reason for it and all the questions Claude asked, so a person can
+check the scores. Example: [`evals/example-report.csv`](evals/example-report.csv). On four older runs that were also
+scored by hand, Claude agreed with the person in 15 of 16 scores the first time and 14 of 16 the second. Details:
 [`evals/results.md`](evals/results.md) and [`evals/api-questions.md`](evals/api-questions.md).
-
-Reading every list by hand takes time, so a second request to Claude scores them:
-[`src/onboarding/score-questions.ts`](src/onboarding/score-questions.ts). On these runs it agreed with the scores
-given by hand in 15 of 16 the first time and 14 of 16 the second. It has not been checked on new runs yet.
-An example of the report: [`evals/example-report.csv`](evals/example-report.csv). To score the saved runs again
-(about $0.04):
-
-```bash
-node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
-```
 
 ## Run
 
@@ -246,7 +247,8 @@ refund again { ok: true, balance: 10750 }
 - [x] Automatic scoring of the list, compared with the scores given by hand, with a CSV report
 - [x] One command: a folder with an operator's docs in, a CSV file with the questions out
 - [x] Read PDF and HTML docs
-- [ ] One command for new runs: read the test docs several times, score every list, save the report
+- [x] One command for new runs: read the test docs, score every list, save the report
+- [ ] Several runs on each document, to see how much the answers change
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result
 

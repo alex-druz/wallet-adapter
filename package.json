@@ -11,7 +11,8 @@
     "start": "node src/server.ts",
     "test": "node --test",
     "typecheck": "tsc",
-    "questions": "node --env-file=$HOME/.wallet-adapter.env src/onboarding/prepare-questions.ts"
+    "questions": "node --env-file=$HOME/.wallet-adapter.env src/onboarding/prepare-questions.ts",
+    "evals": "node --env-file=$HOME/.wallet-adapter.env src/onboarding/run-evals.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
