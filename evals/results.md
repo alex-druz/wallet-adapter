@@ -2,19 +2,30 @@
 
 ## New runs, scored by Claude
 
-`npm run evals` with the current rules (one question per item, at most 15), one run on each document, 27 Dec 2026,
-about $0.22 in total:
+`npm run evals` with the current rules (one question per item, at most 15). Three runs on each document: run 1 on
+27 Dec 2026, runs 2 and 3 on 28 Dec 2026. One run on all four documents costs about $0.22.
 
-| Docs | Must ask: found | Must not ask: asked |
-|---|---|---|
-| `complete.md` | 2 of 3, 1 partly | 0 of 1 |
-| `missing.md` | 3 of 3 | 0 of 1 |
-| `contradictory.md` | 2 of 2 | 0 of 1 |
-| `noisy.md` | 2 of 3, 1 partly | 0 of 2 |
+| Docs | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| `complete.md` | 2 of 3, 1 partly | 2 of 3, 1 partly | 2 of 3, 1 partly |
+| `missing.md` | 3 of 3 | 3 of 3 | 3 of 3 |
+| `contradictory.md` | 2 of 2 | 2 of 2 | 2 of 2 |
+| `noisy.md` | 2 of 3, 1 partly | 1 of 3, 2 missed | 2 of 3, 1 partly |
+| **Total** | **9 of 11** | **8 of 11** | **9 of 11** |
 
-Both "partly" are the same case: Claude asked how long and how often to retry, and the expected question is how many
-times. A person looked at these two and agreed with "partly". The full report is in
-[`example-report.csv`](example-report.csv).
+It never asked anything from the "must not ask" list.
+
+7 of the 11 expected questions were asked in every run. The other 4 are the same two topics in two documents:
+
+| Expected question | Docs | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|---|
+| How many times may we retry? | `complete.md` | partly | asked | partly |
+| How long to wait between retries? | `complete.md` | asked | partly | asked |
+| How many times may we retry? | `noisy.md` | partly | not asked | asked |
+| How long to wait between retries? | `noisy.md` | asked | not asked | partly |
+
+In no run did it ask for both the number and the pause: it asks "how long and how often" or "how many times and for how
+long". All three runs, with every question, are in [`example-report.csv`](example-report.csv).
 
 ## First runs, scored by hand
 
