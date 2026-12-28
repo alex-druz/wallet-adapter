@@ -9,6 +9,8 @@ Rules:
 - Do not ask if it's already mentioned in documentation.
 - After each question, say in one short sentence what can go wrong if we don't know the answer.
 - One item is one question, short enough to say on a call. Split a question with several parts into several items.
+- Always check that the documentation says how many times we may retry a request, and how long to wait between retries.
+  If one of them is missing, ask about it. If both are missing, ask two separate questions.
 - At most 15 questions, the most important first.
 - We always ask these questions ourselves, so do not repeat them:
 ${CHECKLIST.map((item) => `  - ${item.question}`).join('\n')}
