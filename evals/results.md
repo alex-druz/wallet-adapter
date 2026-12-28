@@ -25,7 +25,25 @@ It never asked anything from the "must not ask" list.
 | How long to wait between retries? | `noisy.md` | asked | not asked | partly |
 
 In no run did it ask for both the number and the pause: it asks "how long and how often" or "how many times and for how
-long". All three runs, with every question, are in [`example-report.csv`](example-report.csv).
+long".
+
+### After a rule about retries
+
+On 28 Dec 2026 the instructions got one more rule: always check that the docs say how many times we may retry and how
+long to wait, and ask about each one that is missing. One run on each document after that, about $0.21 in total:
+
+| Docs | Runs 1 to 3, before | Run 4, after |
+|---|---|---|
+| `complete.md` | 2, 2, 2 of 3 | 3 of 3 |
+| `missing.md` | 3, 3, 3 of 3 | 3 of 3 |
+| `contradictory.md` | 2, 2, 2 of 2 | 2 of 2 |
+| `noisy.md` | 2, 1, 2 of 3 | 3 of 3 |
+| **Total** | **9, 8, 9 of 11** | **11 of 11** |
+
+It still asked nothing from the "must not ask" list. Not tested yet: docs that already say how many times to retry and
+how long to wait. There it should not ask.
+
+All four runs, with every question, are in [`example-report.csv`](example-report.csv).
 
 ## First runs, scored by hand
 

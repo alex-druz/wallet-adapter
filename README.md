@@ -181,8 +181,11 @@ Three runs on each document, 27 and 28 Dec 2026. One run on all four costs about
 
 It asked 7 of the 11 expected questions in every run: all the gaps that leave a trace in the text, like an unexplained
 error code or two different timeouts, and how to get the real secret key. The other 4 are about retries, how many times
-and how long to wait, and there the answer changes from run to run: asked, asked only partly, or missed. So a person
-should always check that topic. Three runs are still a small sample.
+and how long to wait, and there the answer changes from run to run: asked, asked only partly, or missed.
+
+So the instructions got one more rule: always check that the docs say both, and ask if they don't. In the next run it
+asked 11 of 11, still with nothing it should not ask. That is one run, and the rule names these two questions, so it
+shows that the model follows the rule, not that it got better at finding gaps in general.
 
 The command saves a CSV report with every score, the reason for it and all the questions Claude asked, so a person can
 check the scores. Example: [`evals/example-report.csv`](evals/example-report.csv). On four older runs that were also
