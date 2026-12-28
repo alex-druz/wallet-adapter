@@ -170,18 +170,19 @@ ones:
 npm run evals     # one run on each document, or up to five: npm run evals 3
 ```
 
-One run on each document, 27 Dec 2026, about $0.22 in total:
+Three runs on each document, 27 and 28 Dec 2026. One run on all four costs about $0.22:
 
-| Docs | Expected questions it asked | Asked something it should not |
+| Docs | Expected questions it asked, run by run | Asked something it should not |
 |---|---|---|
-| Unchanged wallet mock docs | 2 of 3 and 1 partly | no |
-| Three facts removed | 3 of 3 | no |
-| Two facts that contradict each other | 2 of 2 | no |
-| Marketing and other noise added | 2 of 3 and 1 partly | no |
+| Unchanged wallet mock docs | 2, 2, 2 of 3 | no |
+| Three facts removed | 3, 3, 3 of 3 | no |
+| Two facts that contradict each other | 2, 2, 2 of 2 | no |
+| Marketing and other noise added | 2, 1, 2 of 3 | no |
 
-So far it finds gaps that leave a trace in the text, like an unexplained error code or two different timeouts. It is
-weaker on topics the docs never mention: it asks how long and how often to retry, but not how many times. The answers
-change from run to run, so this is a first impression, not a proof.
+It asked 7 of the 11 expected questions in every run: all the gaps that leave a trace in the text, like an unexplained
+error code or two different timeouts, and how to get the real secret key. The other 4 are about retries, how many times
+and how long to wait, and there the answer changes from run to run: asked, asked only partly, or missed. So a person
+should always check that topic. Three runs are still a small sample.
 
 The command saves a CSV report with every score, the reason for it and all the questions Claude asked, so a person can
 check the scores. Example: [`evals/example-report.csv`](evals/example-report.csv). On four older runs that were also
@@ -248,7 +249,7 @@ refund again { ok: true, balance: 10750 }
 - [x] One command: a folder with an operator's docs in, a CSV file with the questions out
 - [x] Read PDF and HTML docs
 - [x] One command for new runs: read the test docs, score every list, save the report
-- [ ] Several runs on each document, to see how much the answers change
+- [x] Several runs on each document, to see how much the answers change
 - [ ] AI onboarding agent: also drafts the connector config and test cases, and runs them against the mock; a person
       reviews the result
 

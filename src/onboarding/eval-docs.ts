@@ -18,7 +18,7 @@ export async function evalDocs(client: Anthropic, docs: string, expected: Expect
     rows.push(['must not ask', question, scores.mustNotAsk[i]!.result, scores.mustNotAsk[i]!.why]);
   });
   for (const question of questions) {
-    rows.push(['Claude asked', question, '', '']);
+    rows.push(['Claude asked', question, 'not scored', '']);
   }
 
   const inputTokens = asked.inputTokens + scores.inputTokens;

@@ -46,6 +46,6 @@ test('scores the new questions and puts them into the report', async () => {
     ['must ask', 'How many retries?', 'not asked', 'Nobody asks for it.'],
     ['must ask', 'What does code 5 mean?', 'asked', 'Question 1.'],
     ['must not ask', 'Which currency?', 'not asked', 'Nobody asks for it.'],
-    ['Claude asked', 'What is code 5?', '', ''],
+    ['Claude asked', 'What is code 5?', 'not scored', ''],
   ]);
 });
