@@ -9,11 +9,11 @@ test('scores the new questions and puts them into the report', async () => {
   const answers = [
     { questions: [{ topic: 'errors', question: 'What is code 5?', risk: 'We could retry a final error.' }] },
     {
-      mustAsk: [
-        { why: 'Nobody asks for it.', result: 'not asked' },
-        { why: 'Question 1.', result: 'asked' },
-      ],
-      mustNotAsk: [{ why: 'Nobody asks for it.', result: 'not asked' }],
+      mustAsk: {
+        q1: { why: 'Nobody asks for it.', result: 'not asked' },
+        q2: { why: 'Question 1.', result: 'asked' },
+      },
+      mustNotAsk: { q1: { why: 'Nobody asks for it.', result: 'not asked' } },
     },
   ];
   const requests: any[] = [];

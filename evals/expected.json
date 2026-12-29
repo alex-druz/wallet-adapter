@@ -46,5 +46,17 @@
       "Does a retry use the same transactionId?",
       "Anything about reports, the loyalty programme, the logo or events"
     ]
+  },
+  {
+    "docs": "retries.md",
+    "about": "One rule is added: how many times to retry and how long to wait",
+    "mustAsk": [
+      "How do we get the real secret key?"
+    ],
+    "mustNotAsk": [
+      "How many times may we retry a request?",
+      "How long should we wait between retries?",
+      "Does a retry use the same transactionId?"
+    ]
   }
 ]

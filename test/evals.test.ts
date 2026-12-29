@@ -36,6 +36,13 @@ test('noisy.md keeps every line of complete.md', () => {
   }
 });
 
+test('retries.md says how many times to retry and how long to wait, complete.md does not', () => {
+  for (const fact of [/up to 5 times/, /10 seconds between/]) {
+    assert.match(read('retries.md'), fact);
+    assert.doesNotMatch(read('complete.md'), fact);
+  }
+});
+
 test('every saved run has a score by hand for each expected question', () => {
   for (const file of readdirSync(new URL('runs/', evals))) {
     const run = JSON.parse(readFileSync(new URL(`runs/${file}`, evals), 'utf8'));

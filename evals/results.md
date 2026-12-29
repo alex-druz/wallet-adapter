@@ -30,20 +30,27 @@ long".
 ### After a rule about retries
 
 On 28 Dec 2026 the instructions got one more rule: always check that the docs say how many times we may retry and how
-long to wait, and ask about each one that is missing. One run on each document after that, about $0.21 in total:
+long to wait, and ask about each one that is missing. Two runs on each document after that:
 
-| Docs | Runs 1 to 3, before | Run 4, after |
+| Docs | Runs 1 to 3, before | Runs 4 and 5, after |
 |---|---|---|
-| `complete.md` | 2, 2, 2 of 3 | 3 of 3 |
-| `missing.md` | 3, 3, 3 of 3 | 3 of 3 |
-| `contradictory.md` | 2, 2, 2 of 2 | 2 of 2 |
-| `noisy.md` | 2, 1, 2 of 3 | 3 of 3 |
-| **Total** | **9, 8, 9 of 11** | **11 of 11** |
+| `complete.md` | 2, 2, 2 of 3 | 3, 3 of 3 |
+| `missing.md` | 3, 3, 3 of 3 | 3, 3 of 3 |
+| `contradictory.md` | 2, 2, 2 of 2 | 2, 2 of 2 |
+| `noisy.md` | 2, 1, 2 of 3 | 3, 3 of 3 |
+| **Total** | **9, 8, 9 of 11** | **11, 11 of 11** |
 
-It still asked nothing from the "must not ask" list. Not tested yet: docs that already say how many times to retry and
-how long to wait. There it should not ask.
+It still asked nothing from the "must not ask" list.
 
-All four runs, with every question, are in [`example-report.csv`](example-report.csv).
+`retries.md`, added on 29 Dec 2026, says both: up to 5 tries, 10 seconds between them. In one run (run 5) it asked for
+the secret key, 1 of 1, and didn't ask how many times to retry, how long to wait or whether the `transactionId` stays the
+same. It read the rule and went further: what should happen with a bet, and with a win, after 5 tries with no answer?
+
+In run 5 the first scoring of `noisy.md` stopped with an error: the number of scores didn't match the number of
+questions. The scores were a plain list then. Now every question has a name, and a score under each name is required.
+`noisy.md` and `retries.md` were scored after this change.
+
+All five runs, with every question, are in [`example-report.csv`](example-report.csv).
 
 ## First runs, scored by hand
 

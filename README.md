@@ -167,10 +167,11 @@ command asks for new questions and gives them to a second Claude request, which 
 ones:
 
 ```bash
-npm run evals     # one run on each document, or up to five: npm run evals 3
+npm run evals                 # one run on each document, or up to five: npm run evals 3
+npm run evals 1 retries.md    # only the documents you name
 ```
 
-Three runs on each document, 27 and 28 Dec 2026. One run on all four costs about $0.22:
+Three runs on each of four documents, 27 and 28 Dec 2026. One run on all four costs about $0.22:
 
 | Docs | Expected questions it asked, run by run | Asked something it should not |
 |---|---|---|
@@ -183,9 +184,12 @@ It asked 7 of the 11 expected questions in every run: all the gaps that leave a 
 error code or two different timeouts, and how to get the real secret key. The other 4 are about retries, how many times
 and how long to wait, and there the answer changes from run to run: asked, asked only partly, or missed.
 
-So the instructions got one more rule: always check that the docs say both, and ask if they don't. In the next run it
-asked 11 of 11, still with nothing it should not ask. That is one run, and the rule names these two questions, so it
-shows that the model follows the rule, not that it got better at finding gaps in general.
+So the instructions got one more rule: always check that the docs say both, and ask if they don't. In the next two runs
+it asked 11 of 11, still with nothing it should not ask. The rule names these two questions, so this shows that the
+model follows the rule, not that it got better at finding gaps in general.
+
+The other side was checked too, with a fifth document that does say how many times to retry and how long to wait. There
+it didn't ask about either (one run). Instead it asked what to do when a win still has no answer after the last retry.
 
 The command saves a CSV report with every score, the reason for it and all the questions Claude asked, so a person can
 check the scores. Example: [`evals/example-report.csv`](evals/example-report.csv). On four older runs that were also

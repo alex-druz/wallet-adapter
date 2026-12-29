@@ -30,5 +30,6 @@ what we would know after the operator answers.
 - "asked": somebody asked exactly this and nothing more, so the question was not needed.
 - "not asked": nobody asked it, or a question on the same topic asks for something else, like a special case.
 
-Keep the order of both lists. For every item first say why in one short sentence, then give the result.
+Give the score of each question under its own name (q1, q2...). For every question first say why in one short
+sentence, then give the result.
 `;
