@@ -12,13 +12,19 @@ describe('win and refund with operator A', () => {
   let config: OperatorAConfig;
   let answer: object;
   let received: { path: string | undefined; body: any }[];
+  let lostAnswers: number; // how many answers get lost on the way back
 
   beforeEach(async () => {
     received = [];
+    lostAnswers = 0;
     server = createServer(async (request, response) => {
       let text = '';
       for await (const chunk of request) text += chunk;
       received.push({ path: request.url, body: JSON.parse(text) });
+      if (received.length <= lostAnswers) {
+        request.socket.destroy();
+        return;
+      }
       response.writeHead(200, { 'Content-Type': 'application/json' });
       response.end(JSON.stringify(answer));
     });
@@ -51,6 +57,21 @@ describe('win and refund with operator A', () => {
   test('win for a round the operator never saw: TRANSACTION_NOT_FOUND', async () => {
     answer = { error: 5 };
     assert.deepEqual(await payOperatorAWin(config, win), { ok: false, error: 'TRANSACTION_NOT_FOUND' });
+    assert.equal(received.length, 1); // it is an answer, so the win is not sent again
+  });
+
+  test('win: the answer is lost, so the same win is sent again', async () => {
+    answer = { error: 0, balance: 107.5 };
+    lostAnswers = 1;
+    assert.deepEqual(await payOperatorAWin(config, win), { ok: true, balance: 10750 });
+    assert.equal(received.length, 2);
+    assert.deepEqual(received[1], received[0]); // the same transactionId, so it is paid once
+  });
+
+  test('win: no answer three times: NO_ANSWER, and the win is never cancelled', async () => {
+    lostAnswers = 10;
+    assert.deepEqual(await payOperatorAWin(config, win), { ok: false, error: 'NO_ANSWER' });
+    assert.deepEqual(received.map((request) => request.path), ['/wallet/win', '/wallet/win', '/wallet/win']);
   });
 
   test('refund: sends only the player and the bet id to /wallet/refund, returns the new balance', async () => {

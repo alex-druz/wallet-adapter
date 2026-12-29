@@ -109,13 +109,15 @@ export async function placeOperatorABet(config: OperatorAConfig, request: BetReq
 }
 
 // Adds the win to the player's balance. The amount can be 0: a losing round.
+// No answer: up to three tries. A win is never cancelled, because the money already belongs to the player.
 export async function payOperatorAWin(config: OperatorAConfig, request: WinRequest): Promise<WalletResult> {
-  return callOperatorA(config, '/wallet/win', {
+  const sendWin = () => callOperatorA(config, '/wallet/win', {
     playerId: request.playerId,
     roundId: request.roundId,
     transactionId: request.transactionId,
     amount: fromMinor(request.amount),
   });
+  return withRetry(sendWin, 3, 1000);
 }
 
 // Cancels a bet. No amount: operator A remembers how much the bet was.
