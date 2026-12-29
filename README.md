@@ -116,6 +116,9 @@ If the second try gets no answer either, the adapter refunds the bet, because th
   know where the money is. Such refunds will wait in a queue until they are delivered: the next step of the
   [roadmap](#roadmap).
 
+A win gets up to three tries and is never refunded: the money already belongs to the player. If all three get no answer,
+the game gets `NO_ANSWER`. Later such wins will wait in the same queue.
+
 The bet may also reach the operator late, after the refund. A good wallet remembers the refund and takes no money for
 that bet, and igaming-wallet-mock does this.
 
@@ -240,6 +243,7 @@ refund again { ok: true, balance: 10750 }
 - [x] When operator A doesn't answer: timeout, lost connection, broken response
 - [x] Safe retries for bets: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
 - [x] A bet that still has no answer is refunded
+- [x] A win is repeated too, up to three tries, and never cancelled
 - [ ] Wins and refunds wait in a queue until they are delivered
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
