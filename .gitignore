@@ -8,3 +8,5 @@ operators/*
 !operators/operator-a/
 !operators/operator-b/
 operators/*/questions-*.csv
+# The queue of undelivered wins
+*.db
