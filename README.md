@@ -113,11 +113,12 @@ If the second try gets no answer either, the adapter refunds the bet, because th
 
 - **The refund is confirmed:** the game gets `BET_REFUNDED`. The player has the money, and a new bet is safe.
 - **No answer to the refund either, or the operator refuses it:** the game gets `NO_ANSWER`, because we still don't
-  know where the money is. Such refunds will wait in a queue until they are delivered: the next step of the
-  [roadmap](#roadmap).
+  know where the money is. Later such refunds will wait in a queue until they are delivered.
 
 A win gets up to three tries and is never refunded: the money already belongs to the player. If all three get no answer,
-the game gets `NO_ANSWER`. Later such wins will wait in the same queue.
+the game gets `NO_ANSWER`, and the win is saved in a queue ([`src/win-queue.ts`](src/win-queue.ts)). The queue is a SQLite
+file, so the win is still there after a restart, and the same `transactionId` can't be in it twice. For now the queue only
+keeps the wins; sending them again is the next step of the [roadmap](#roadmap).
 
 The bet may also reach the operator late, after the refund. A good wallet remembers the refund and takes no money for
 that bet, and igaming-wallet-mock does this.
@@ -218,6 +219,7 @@ node examples/balance.ts player-1001   # player-1001 { ok: true, balance: 10000 
 node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_FOUND' }
 node examples/bet.ts player-1001 500   # bets 5.00, then retries the same bet: it is charged only once
 node examples/round.ts player-1001     # a full round, then a bet that is refunded
+node examples/undelivered-win.ts       # stop the wallet first: the win is saved in queue.db
 ```
 
 `round.ts` on a freshly started wallet, where the player has 100.00:
@@ -244,7 +246,9 @@ refund again { ok: true, balance: 10750 }
 - [x] Safe retries for bets: only after `NO_ANSWER`, with the same `transactionId` and a growing pause (exponential backoff)
 - [x] A bet that still has no answer is refunded
 - [x] A win is repeated too, up to three tries, and never cancelled
-- [ ] Wins and refunds wait in a queue until they are delivered
+- [x] A win that wasn't delivered is saved in a queue (SQLite)
+- [ ] Wins from the queue are sent again; after the last try a person gets a list
+- [ ] Undelivered refunds wait in a queue too
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
 - [ ] HTTP API for the game, with an API key check: the adapter only answers callers it knows
