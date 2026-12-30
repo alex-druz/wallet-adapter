@@ -11,6 +11,7 @@
     "start": "node src/server.ts",
     "test": "node --test",
     "typecheck": "tsc",
+    "export-wins": "node src/export-wins.ts",
     "questions": "node --env-file=$HOME/.wallet-adapter.env src/onboarding/prepare-questions.ts",
     "evals": "node --env-file=$HOME/.wallet-adapter.env src/onboarding/run-evals.ts"
   },

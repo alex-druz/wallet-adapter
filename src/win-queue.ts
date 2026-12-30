@@ -1,6 +1,8 @@
 // Wins that the operator didn't confirm. They wait in a database file, so a restart doesn't lose them.
 import { DatabaseSync } from 'node:sqlite';
 import type { WalletResult, WinRequest } from './contract.ts';
+import { toCsv } from './csv.ts';
+import { fromMinor } from './money.ts';
 
 // Opens the queue and creates the file and the table the first time.
 // The amount is in cents. PRIMARY KEY: the same transaction can't be in the queue twice.
@@ -36,6 +38,22 @@ export function listWins(db: DatabaseSync): WinRequest[] {
     transactionId: String(row.transaction_id),
     amount: Number(row.amount),
   }));
+}
+
+// The queue as a table for the support team, the oldest win first.
+// People read it, so the amount is 50.00 and not 5000 cents.
+export function winsToCsv(db: DatabaseSync): string {
+  const rows = db.prepare('SELECT * FROM undelivered_wins ORDER BY rowid').all();
+  return toCsv([
+    ['saved at (UTC)', 'player', 'round', 'transaction', 'amount'],
+    ...rows.map((row) => [
+      String(row.saved_at),
+      String(row.player_id),
+      String(row.round_id),
+      String(row.transaction_id),
+      fromMinor(Number(row.amount)).toFixed(2),
+    ]),
+  ]);
 }
 
 // Pays a win. No answer from the operator: the win goes to the queue, so it isn't forgotten.

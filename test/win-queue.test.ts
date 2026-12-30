@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { WalletResult } from '../src/contract.ts';
-import { listWins, openWinQueue, payWinOrSave, saveWin } from '../src/win-queue.ts';
+import { listWins, openWinQueue, payWinOrSave, saveWin, winsToCsv } from '../src/win-queue.ts';
 
 describe('queue of undelivered wins', () => {
   const win = { playerId: 'player-1001', roundId: 'round-1', transactionId: 'tx-2', amount: 1250 };
@@ -36,6 +36,18 @@ describe('queue of undelivered wins', () => {
     saveWin(db, win);
     saveWin(db, win);
     assert.deepEqual(listWins(db), [win]);
+  });
+
+  // The same table as in the example file, so the example can't get out of date.
+  test('the table for support: the time, the ids and a readable amount', () => {
+    const db = openWinQueue(':memory:');
+    db.exec(`
+      INSERT INTO undelivered_wins (saved_at, player_id, round_id, transaction_id, amount) VALUES
+        ('2026-12-30 09:15:02', 'player-1001', 'round-1', 'tx-2', 5000),
+        ('2026-12-30 09:18:40', 'player-1002', 'round-7', 'tx-9', 1250),
+        ('2026-12-30 09:18:41', 'player-1003', 'round-8', 'tx-12', 5)
+    `);
+    assert.equal(winsToCsv(db), readFileSync('examples/undelivered-wins.csv', 'utf8'));
   });
 
   test('the wins are still there after a restart, the oldest first', () => {

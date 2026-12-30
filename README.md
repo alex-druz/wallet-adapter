@@ -120,6 +120,9 @@ the game gets `NO_ANSWER`, and the win is saved in a queue ([`src/win-queue.ts`]
 file, so the win is still there after a restart, and the same `transactionId` can't be in it twice. For now the queue only
 keeps the wins; sending them again is the next step of the [roadmap](#roadmap).
 
+The support team doesn't work with a database, so `npm run export-wins` writes the queue to a CSV file in `reports/`. It
+looks like this: [`examples/undelivered-wins.csv`](examples/undelivered-wins.csv).
+
 The bet may also reach the operator late, after the refund. A good wallet remembers the refund and takes no money for
 that bet, and igaming-wallet-mock does this.
 
@@ -219,7 +222,8 @@ node examples/balance.ts player-1001   # player-1001 { ok: true, balance: 10000 
 node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_FOUND' }
 node examples/bet.ts player-1001 500   # bets 5.00, then retries the same bet: it is charged only once
 node examples/round.ts player-1001     # a full round, then a bet that is refunded
-node examples/undelivered-win.ts       # stop the wallet first: the win is saved in queue.db
+node examples/undelivered-win.ts player-1001 5000 # stop the wallet first: the win is saved in queue.db
+npm run export-wins                    # the queue as a CSV file for support
 ```
 
 `round.ts` on a freshly started wallet, where the player has 100.00:
@@ -247,7 +251,8 @@ refund again { ok: true, balance: 10750 }
 - [x] A bet that still has no answer is refunded
 - [x] A win is repeated too, up to three tries, and never cancelled
 - [x] A win that wasn't delivered is saved in a queue (SQLite)
-- [ ] Wins from the queue are sent again; after the last try a person gets a list
+- [x] The queue as a CSV file for the support team
+- [ ] Wins from the queue are sent again; after the last try a person takes over
 - [ ] Undelivered refunds wait in a queue too
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests

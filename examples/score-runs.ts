@@ -3,7 +3,7 @@
 // node --env-file=$HOME/.wallet-adapter.env examples/score-runs.ts
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
-import { toCsv } from '../src/onboarding/csv.ts';
+import { toCsv } from '../src/csv.ts';
 import { countAsked, scoreQuestions } from '../src/onboarding/score-questions.ts';
 import type { Result } from '../src/onboarding/score-questions.ts';
 
