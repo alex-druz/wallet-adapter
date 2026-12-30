@@ -4,7 +4,7 @@
 // npm run evals 1 noisy.md retries.md    one run on these two only
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
-import { toCsv } from './csv.ts';
+import { toCsv } from '../csv.ts';
 import { evalDocs } from './eval-docs.ts';
 import type { Expected } from './score-questions.ts';
 

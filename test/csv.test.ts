@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toCsv } from '../src/onboarding/csv.ts';
+import { toCsv } from '../src/csv.ts';
 
 test('one line per row, every cell in quotes', () => {
   assert.equal(toCsv([['docs', 'result'], ['noisy.md', 'asked']]), '"docs","result"\n"noisy.md","asked"\n');

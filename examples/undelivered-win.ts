@@ -1,4 +1,5 @@
-// Pays a win and shows the queue. Without a running operator the win is saved: node examples/undelivered-win.ts
+// Pays a win and shows the queue. Without a running operator the win is saved.
+// The amount is in cents: node examples/undelivered-win.ts player-1001 5000
 import { randomUUID } from 'node:crypto';
 import { payOperatorAWin } from '../src/connectors/operator-a.ts';
 import { listWins, openWinQueue, payWinOrSave } from '../src/win-queue.ts';
@@ -9,7 +10,9 @@ const config = {
   timeoutMs: 5000,
 };
 const db = openWinQueue('queue.db');
-const win = { playerId: 'player-1001', roundId: randomUUID(), transactionId: randomUUID(), amount: 5000 };
+const playerId = process.argv[2] ?? 'player-1001';
+const amount = Number(process.argv[3] ?? 5000);
+const win = { playerId, roundId: randomUUID(), transactionId: randomUUID(), amount };
 
-console.log('win 50.00', await payWinOrSave(db, win, (win) => payOperatorAWin(config, win)));
+console.log('win', amount, await payWinOrSave(db, win, (win) => payOperatorAWin(config, win)));
 console.log('in the queue:', listWins(db));

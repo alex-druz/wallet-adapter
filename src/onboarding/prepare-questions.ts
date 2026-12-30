@@ -4,7 +4,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 import { addChecklist } from './checklist.ts';
-import { toCsv } from './csv.ts';
+import { toCsv } from '../csv.ts';
 import { findQuestions } from './find-questions.ts';
 import { readDocs } from './read-docs.ts';
 
