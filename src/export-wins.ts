@@ -1,9 +1,9 @@
 // Writes the undelivered wins from queue.db to a CSV file for the support team: npm run export-wins
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { listWins, openWinQueue, winsToCsv } from './win-queue.ts';
+import { openWinQueue, winsToCsv } from './win-queue.ts';
 
 const db = openWinQueue('queue.db');
-const count = listWins(db).length;
+const { count } = db.prepare('SELECT COUNT(*) AS count FROM undelivered_wins').get() as { count: number };
 
 if (count === 0) {
   console.log('The queue is empty, nothing to export');

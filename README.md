@@ -117,8 +117,17 @@ If the second try gets no answer either, the adapter refunds the bet, because th
 
 A win gets up to three tries and is never refunded: the money already belongs to the player. If all three get no answer,
 the game gets `NO_ANSWER`, and the win is saved in a queue ([`src/win-queue.ts`](src/win-queue.ts)). The queue is a SQLite
-file, so the win is still there after a restart, and the same `transactionId` can't be in it twice. For now the queue only
-keeps the wins; sending them again is the next step of the [roadmap](#roadmap).
+file, so the win is still there after a restart, and the same `transactionId` can't be in it twice.
+
+`npm run deliver-wins` goes through the queue once and sends every win again, with the same `transactionId`:
+
+- **The operator confirms the win:** it leaves the queue. If it was already paid and only the answer was lost, the
+  operator doesn't pay twice.
+- **Still no clear answer:** the win stays in the queue until the next run.
+- **The operator refuses it**, for example because it never saw a bet in that round: the win is not sent again. It stays
+  in the table for a person.
+
+For now somebody has to start the delivery; running it on a schedule is still to do.
 
 The support team doesn't work with a database, so `npm run export-wins` writes the queue to a CSV file in `reports/`. It
 looks like this: [`examples/undelivered-wins.csv`](examples/undelivered-wins.csv).
@@ -223,6 +232,8 @@ node examples/balance.ts nobody        # nobody { ok: false, error: 'PLAYER_NOT_
 node examples/bet.ts player-1001 500   # bets 5.00, then retries the same bet: it is charged only once
 node examples/round.ts player-1001     # a full round, then a bet that is refunded
 node examples/undelivered-win.ts player-1001 5000 # stop the wallet first: the win is saved in queue.db
+node examples/win-after-outage.ts      # a win is saved while the wallet is down, then delivered
+npm run deliver-wins                   # sends the wins from queue.db again
 npm run export-wins                    # the queue as a CSV file for support
 ```
 
@@ -252,7 +263,8 @@ refund again { ok: true, balance: 10750 }
 - [x] A win is repeated too, up to three tries, and never cancelled
 - [x] A win that wasn't delivered is saved in a queue (SQLite)
 - [x] The queue as a CSV file for the support team
-- [ ] Wins from the queue are sent again; after the last try a person takes over
+- [x] Wins from the queue are sent again; a win the operator refuses is left for a person
+- [ ] Delivery on a schedule, with growing pauses
 - [ ] Undelivered refunds wait in a queue too
 - [ ] A second operator with another dialect: amounts in cents, its own error codes, OAuth 2.0 access tokens (JWT)
       instead of signed requests
