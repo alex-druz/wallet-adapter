@@ -1,4 +1,4 @@
-"saved at (UTC)","player","round","transaction","amount"
-"2026-12-30 09:15:02","player-1001","round-1","tx-2","50.00"
-"2026-12-30 09:18:40","player-1002","round-7","tx-9","12.50"
-"2026-12-30 09:18:41","player-1003","round-8","tx-12","0.05"
+"saved at (UTC)","player","round","transaction","amount","status"
+"2026-12-30 09:15:02","player-1001","round-1","tx-2","50.00","waiting"
+"2026-12-30 09:18:40","player-1002","round-7","tx-9","12.50","refused: TRANSACTION_NOT_FOUND"
+"2026-12-30 09:18:41","player-1003","round-8","tx-12","0.05","waiting"
